@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+type: software
+message: "Bu etkileşimli eğitim kaynağını kullanırsanız lütfen aşağıdaki gibi atıf yapın."
+title: "Ruhsal Gelişim Atlası"
+authors:
+  - family-names: "Tekden"
+    given-names: "Mehmet"
+  - family-names: "Usta"
+    given-names: "Miraç Barış"
+    affiliation: "Ondokuz Mayıs University, Faculty of Medicine, Department of Child and Adolescent Psychiatry"
+    orcid: "https://orcid.org/0000-0002-1573-3165"
+date-released: 2026-11-21
+url: "https://miracbarisusta.com/ruhsal-gelisim-atlasi/"
+repository-code: "https://github.com/hypothermia15/ruhsal-gelisim-atlasi"
+abstract: "42 gelişim kuramını aynı yaş ekseninde karşılaştıran, nörobiyoloji, CDC basamakları, 9 eğitim vakası ve 109 doğrulanmış çalışma içeren etkileşimli eğitim kaynağı (psikiyatri ve çocuk-ergen psikiyatrisi asistanları için). Özgün eser: Dr. Mehmet Tekden; uyarlama ve eklemeler: Doç. Dr. Miraç Barış Usta."
+keywords:
+  - child-psychiatry
+  - developmental-psychology
+  - developmental-theories
+  - neurodevelopment
+  - attachment
+  - psychoanalysis
+  - medical-education
+  - interactive-atlas
+  - turkish
