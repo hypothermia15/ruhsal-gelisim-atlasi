@@ -3,6 +3,10 @@ Farklı Kuramlara Göre Gelişim Basamakları
 
 **Ruhsal Gelişim Atlası**: psikiyatri ve çocuk psikiyatrisi asistanları ile uzmanları için hazırlanmış etkileşimli bir gelişim kaynağıdır. Klasik ve az bilinen gelişim kuramlarını aynı yaş ekseninde karşılaştırır, nörobiyolojik gelişimle eşleştirir ve kuramları sınayan deneyleri doğrulanmış kaynaklarıyla gösterir.
 
+Canlı sayfa: https://miracbarisusta.com/ruhsal-gelisim-atlasi/
+
+![Önizleme](og-image.png)
+
 Açmak için `index.html` dosyasını tarayıcıda açmanız yeterlidir (sunucu ya da kurulum gerekmez). GitHub Pages ile de yayınlanabilir.
 
 ## Görünümler
