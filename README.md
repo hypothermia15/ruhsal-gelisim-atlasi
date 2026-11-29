@@ -1,4 +1,4 @@
-# gelisim
+# Ruhsal Gelişim Atlası
 Farklı Kuramlara Göre Gelişim Basamakları
 
 **Ruhsal Gelişim Atlası**: psikiyatri ve çocuk psikiyatrisi asistanları ile uzmanları için hazırlanmış etkileşimli bir gelişim kaynağıdır. Klasik ve az bilinen gelişim kuramlarını aynı yaş ekseninde karşılaştırır, nörobiyolojik gelişimle eşleştirir ve kuramları sınayan deneyleri doğrulanmış kaynaklarıyla gösterir.
@@ -137,3 +137,9 @@ Bu kaynak eğitim amaçlıdır ve klinik değerlendirmenin yerini tutmaz.
 Özgün yazarın açık lisans onayı alınana kadar tüm hakları saklıdır; ayrıntılar ve üçüncü taraf içerik (kuramcı portreleri, Gray's Anatomy çizimleri, CDC basamakları) için [LICENSE](LICENSE) dosyasına bakınız.
 
 Önerilen atıf: Tekden M. *Ruhsal Gelişim Atlası*. Uyarlayan: Usta MB. 2026. https://miracbarisusta.com/ruhsal-gelisim-atlasi/
+
+---
+
+## About (English)
+
+**Atlas of Psychological Development (*Ruhsal Gelişim Atlası*)** is an open, browser-based interactive medical education resource in Turkish for psychiatry and child & adolescent psychiatry residents. It compares 42 developmental theories along a shared age axis, paired with neurobiological maturation curves, translated CDC 2022 milestones, DSM-5-TR / DC:0-5 windows, fictional teaching cases, and 109 verified empirical references. Original work by Dr. Mehmet Tekden; 2026 adaptation and extensions by Assoc. Prof. Miraç Barış Usta (Ondokuz Mayıs University). Live site: [miracbarisusta.com/ruhsal-gelisim-atlasi](https://miracbarisusta.com/ruhsal-gelisim-atlasi/).
