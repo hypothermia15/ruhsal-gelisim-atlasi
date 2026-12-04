@@ -107,6 +107,13 @@
       "<figcaption>Her şerit bir kuram ailesidir; kalınlığı, o yaşta kaç kuramın bir evre tanımladığını gösterir. Üstteki ince çizgi ortalama kortikal olgunlaşmadır. Bir şeridin üzerine gelin ya da bir yaşı açmak için grafiğe dokunun.</figcaption></figure>" +
       '<div class="cover-actions"><a class="btn" href="#yas">Yaşa göre keşfet</a><a class="btn ghost" href="#kuram">Kuramları incele</a><a class="btn ghost" href="#beyin">Beyin haritası</a><a class="btn ghost" href="#vaka">Vaka modu</a><a class="btn ghost" href="#ders">Ders ve sunum</a></div>' +
       "</div>" +
+      '<section class="epoch-sec" aria-label="Yaşam boyu gelişim dönemleri">' +
+      '<div class="section-h"><h3>Yaşam Boyu Beş Gelişim Evresi</h3><span>Dönem ayrıntısını ve CDC/beyin haritasını açmak için karta tıklayın</span></div>' +
+      '<div class="epoch-gallery">' + U.EPOCHS.map(function (ep) {
+        return '<button type="button" class="epoch-card" data-cover-band="' + ep.defaultBand + '">' +
+          '<div class="epoch-media"><img src="' + esc(ep.img) + '" alt="' + esc(ep.alt) + '" loading="lazy" width="960" height="540"><span class="epoch-range">' + esc(ep.range) + '</span></div>' +
+          '<div class="epoch-body"><h4>' + esc(ep.title) + '</h4><p>' + esc(ep.subtitle) + '</p></div></button>';
+      }).join("") + '</div></section>' +
       '<div class="cover-cols"><section><h2>İçindekiler</h2>' + contents() + "</section>" +
       '<section><h2>Bu atlasta</h2><dl class="cover-stats"><dt>' + A.theories.length + "</dt><dd>kuram; " + rare + " tanesi ders kitaplarında az yer alır</dd><dt>" + cdcN + "</dt><dd>CDC 2022 gelişim basamağı (0-5 yaş, etkileşimli kontrol)</dd><dt>" + A.experiments.length + "</dt><dd>deney ve çalışma; " + rct + " müdahale denemesi</dd><dt>" + Object.keys(A.refs || {}).length + "</dt><dd>DOI ve PubMed ile doğrulanmış kaynak</dd><dt>" + A.brain.regions.length + "</dt><dd>beyin bölgesi, iki gravür çizimi ve karşılaştırmalı eğri üzerinde</dd></dl>" +
       '<h3>Kuram aileleri <small style="font-weight:400;font-size:0.7em;color:var(--muted)">(açmak için tıklayın)</small></h3><ul class="fam-legend">' + A.families.map(function (f) {
@@ -142,6 +149,11 @@
     highlightFam(null);
   }, true);
   view.addEventListener("click", function (e) {
+    var epBtn = e.target.closest && e.target.closest("[data-cover-band]");
+    if (epBtn) {
+      A.nav.age(epBtn.dataset.coverBand);
+      return;
+    }
     var famLi = e.target.closest && e.target.closest("[data-cover-fam]");
     if (famLi) {
       var fid = famLi.dataset.coverFam;

@@ -388,10 +388,14 @@
       ? '<button type="button" class="btn ' + (state.cdcMode ? "" : "ghost") + ' btn-xs" id="cdcToggleMode" aria-pressed="' + state.cdcMode + '">' + (state.cdcMode ? "✓ Kontrol Modu Açık" : "✓ Basamakları İşaretle") + "</button>"
       : "";
 
+    var ep = U.epochFor ? U.epochFor(b.id) : null;
     $("ageDetail").innerHTML =
-      '<div class="age-head"><div><div class="range">' + esc(b.range.toLocaleUpperCase("tr")) + "</div><h2>" + esc(b.name) + "</h2></div>" +
-      '<div class="pager"><button type="button" id="agePrev"' + (i === 0 ? " disabled" : "") + '>← Önceki</button><button type="button" id="ageNext"' + (i === NB - 1 ? " disabled" : "") + '>Sonraki →</button><button type="button" class="btn" id="ageSun">▶ Bu dönemi sun</button></div>' +
-      '<p class="gist">' + esc(b.gist) + "</p></div>" +
+      '<div class="age-head' + (ep ? " has-plate" : "") + '">' +
+      '<div class="age-head-copy"><div class="range">' + esc(b.range.toLocaleUpperCase("tr")) + "</div><h2>" + esc(b.name) + "</h2>" +
+      '<p class="gist">' + esc(b.gist) + "</p>" +
+      '<div class="pager"><button type="button" id="agePrev"' + (i === 0 ? " disabled" : "") + '>← Önceki</button><button type="button" id="ageNext"' + (i === NB - 1 ? " disabled" : "") + '>Sonraki →</button><button type="button" class="btn" id="ageSun">▶ Bu dönemi sun</button></div></div>' +
+      (ep ? '<figure class="age-epoch-plate"><img src="' + esc(ep.img) + '" alt="' + esc(ep.alt) + '" width="960" height="540"><figcaption>' + esc(ep.title) + ' · ' + esc(ep.range) + '</figcaption></figure>' : "") +
+      '</div>' +
       '<div class="age-grid"><section class="panel' + (state.cdcMode ? " cdc-interactive" : "") + '"><div class="cdc-panel-head"><div class="panel-title">Gelişim basamakları</div>' + cdcToggleBtn + '</div>' + milestonesHtml(b) + flags + "</section>" +
       '<aside class="age-side"><section class="panel neuro"><div class="panel-title">Beyinde neler oluyor</div>' + brainMini + '<ul class="clean">' + b.neuro.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
       (b.clinic ? '<div class="clin">' + b.clinic + "</div>" : "") + "</section>" + dx + tools + "</aside></div>" + tr +

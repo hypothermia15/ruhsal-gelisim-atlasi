@@ -129,7 +129,8 @@
     var stepsDone = n > c.steps.length;
     var draft = S.draft[c.id] || "";
     var savedBm = A.bookmarks && A.bookmarks.has("case:" + c.id);
-    var head = '<header class="cf-head"><div class="cf-kicker"><span>Vaka ' + U.roman(i + 1) + "</span><span>" + esc(c.ageLabel) + "</span>" +
+    var ep = U.epochFor && b ? U.epochFor(b.id) : null;
+    var head = '<header class="cf-head' + (ep ? " has-plate" : "") + '"><div class="cf-head-copy"><div class="cf-kicker"><span>Vaka ' + U.roman(i + 1) + "</span><span>" + esc(c.ageLabel) + "</span>" +
       (b ? '<button type="button" class="linkish" data-goage="' + b.id + '">' + esc(b.name) + " · " + esc(b.range) + " →</button>" : "") + "</div>" +
       "<h2>" + esc(c.title) + '</h2><p class="cf-ask">' + esc(c.ask) + "</p>" +
       '<div class="tags">' + c.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + '<span class="tag rare">Eğitim amaçlı kurgusal vaka</span>' + (c.ek ? U.ekPill(c) : "") + "</div>" +
@@ -137,7 +138,9 @@
       '<button type="button" class="btn" id="caseSun">▶ Vakayı sun</button>' +
       '<button type="button" class="btn ghost bm-btn' + (savedBm ? " saved" : "") + '" data-bm-case="' + c.id + '">' + (savedBm ? "★ Kaydedildi" : "☆ Kaydet") + '</button>' +
       (stepsDone ? '<button type="button" class="btn ghost" id="caseCopy">Özeti Kopyala</button>' : "") +
-      (S.mode === "adim" && n > 1 ? '<button type="button" class="btn ghost" id="caseReset">Baştan başla</button>' : "") + "</div></header>";
+      (S.mode === "adim" && n > 1 ? '<button type="button" class="btn ghost" id="caseReset">Baştan başla</button>' : "") + "</div></div>" +
+      (ep ? '<figure class="cf-head-plate"><img src="' + esc(ep.img) + '" alt="' + esc(ep.alt) + '" loading="lazy" width="960" height="540"><figcaption>' + esc(ep.title) + '</figcaption></figure>' : "") +
+      "</header>";
     var body = stepsHtml(c, Math.min(n, c.steps.length));
     if (!stepsDone) {
       body += '<div class="cf-next"><button type="button" class="btn" id="caseNext">' + (n < c.steps.length ? "Sonraki adımı aç (" + (n + 1) + "/" + c.steps.length + ")" : "Çözümlemeyi aç") + "</button>" +

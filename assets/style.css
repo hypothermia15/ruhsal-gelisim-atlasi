@@ -1960,3 +1960,131 @@ html[data-theme="dark"] .ex-tab[aria-selected="true"] { border-color: var(--acce
   }
   .read-prog, .top-btn, .cmp-tray, .toast-region, .exact-age-bar, .lens-toolbar, .lens-cmp-btn, .strip-arrow, .ti-search-wrap, .chart-toolbar, .bm-btn { display: none !important; }
 }
+
+
+/* ==========================================================================
+   YAŞAM BOYU 5 GELİŞİM EVRESİ GÖRSEL LEVHALARI (2026-r3)
+   ========================================================================== */
+
+.epoch-sec { margin: 26px 0 8px; }
+.epoch-sec .section-h { margin-top: 0; }
+.epoch-gallery {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+.epoch-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.epoch-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg);
+}
+.epoch-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--sunk);
+  border-bottom: 1px solid var(--line);
+}
+.epoch-media img,
+.age-epoch-plate img,
+.cf-head-plate img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease, filter 0.2s ease;
+}
+.epoch-card:hover .epoch-media img { transform: scale(1.04); }
+html[data-theme="sepia"] .epoch-media img,
+html[data-theme="sepia"] .age-epoch-plate img,
+html[data-theme="sepia"] .cf-head-plate img { filter: sepia(0.14) contrast(1.02); }
+html[data-theme="dark"] .epoch-media img,
+html[data-theme="dark"] .age-epoch-plate img,
+html[data-theme="dark"] .cf-head-plate img { filter: brightness(0.88) contrast(1.04); }
+
+.epoch-range {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(11, 20, 28, 0.76);
+  color: #f4f8fc;
+  font: 600 calc(11px * var(--fs))/1.3 var(--mono);
+  backdrop-filter: blur(4px);
+}
+.epoch-body {
+  padding: 11px 12px 13px;
+  display: grid;
+  gap: 4px;
+}
+.epoch-body h4 { font-size: calc(16px * var(--fs)); line-height: 1.25; }
+.epoch-body p { font-size: calc(13px * var(--fs)); line-height: 1.42; color: var(--muted); margin: 0; }
+
+/* Yaş görünümü: dönem başlığı + eşleşen yaşam evresi görsel levhası */
+.age-head.has-plate {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 340px);
+  gap: 16px 24px;
+  align-items: center;
+}
+.age-head-copy { display: grid; gap: 8px; }
+.age-head-copy .gist { grid-column: auto; margin: 2px 0 4px; }
+.age-epoch-plate,
+.cf-head-plate {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.age-epoch-plate img,
+.cf-head-plate img { aspect-ratio: 16 / 9; height: auto; }
+.age-epoch-plate figcaption,
+.cf-head-plate figcaption {
+  padding: 6px 10px;
+  font: 500 calc(12px * var(--fs))/1.3 var(--mono);
+  color: var(--muted);
+  background: var(--sunk);
+  border-top: 1px solid var(--line);
+}
+
+/* Vaka görünümü: vaka başlığı yanında yaşam evresi görseli */
+.cf-head.has-plate {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 310px);
+  gap: 16px 24px;
+  align-items: start;
+}
+.cf-head-copy { display: grid; gap: 10px; min-width: 0; }
+
+@media (max-width: 1080px) {
+  .epoch-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .age-head.has-plate,
+  .cf-head.has-plate { grid-template-columns: minmax(0, 1fr); }
+  .age-epoch-plate,
+  .cf-head-plate { max-width: 420px; }
+}
+@media (max-width: 640px) {
+  .epoch-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  .epoch-sec, .age-epoch-plate, .cf-head-plate { break-inside: avoid; }
+}

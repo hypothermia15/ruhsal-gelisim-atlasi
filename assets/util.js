@@ -130,8 +130,23 @@
     return r;
   }
 
+  /* 5 Yaşam Boyu Gelişim Bölümü Görsel Levhaları (telifsiz özgün editoryal illüstrasyonlar) */
+  var EPOCHS = [
+    { id: "infancy", bands: ["prenatal", "a0", "a1", "a2", "a3"], defaultBand: "a2", range: "Gebelik – 18 ay", title: "Bebeklik ve Bağlanma", subtitle: "Güvenli bağ, temel güven, duyusal-motor keşif ve ortak dikkat", img: "assets/img/epochs/epoch-infancy.jpg", alt: "Ebeveynin bebeği göz hizasında şefkatle kucakladığı bağlanma illüstrasyonu" },
+    { id: "early", bands: ["a4", "a5"], defaultBand: "a4", range: "18 ay – 6 yaş", title: "Erken Çocukluk ve Oyun", subtitle: "Özerklik, dil patlaması, sembolik oyun ve zihin kuramı", img: "assets/img/epochs/epoch-early-child.jpg", alt: "Küçük çocuğun ahşap bloklarla sembolik oyun kurduğu illüstrasyon" },
+    { id: "school", bands: ["a6", "a7"], defaultBand: "a6", range: "6 – 12 yaş", title: "Okul Çağı ve Çalışkanlık", subtitle: "Somut işlemler, akran iş birliği, öz-düzenleme ve yetkinlik", img: "assets/img/epochs/epoch-school.jpg", alt: "İki okul çağı çocuğunun büyüteç ve doğa defteriyle birlikte keşif yaptığı illüstrasyon" },
+    { id: "adolescence", bands: ["a8", "a9", "a10"], defaultBand: "a8", range: "12 – 25 yaş", title: "Ergenlik ve Kimlik", subtitle: "Kimlik keşfi, ikili beyin sistemi, akran duyarlılığı ve beliren yetişkinlik", img: "assets/img/epochs/epoch-adolescence.jpg", alt: "İki gencin alacakaranlıkta sohbet ederek ufka doğru yürüdüğü kimlik arayışı illüstrasyonu" },
+    { id: "adulthood", bands: ["a11", "a12", "a13"], defaultBand: "a11", range: "25 – 65+ yaş", title: "Yetişkinlik ve Bilgelik", subtitle: "Yakınlık, üretkenlik, sosyoduygusal seçicilik ve yaşam bütünlüğü", img: "assets/img/epochs/epoch-adulthood.jpg", alt: "Orta yaşlı ve yaşlı iki bireyin ağaç altında kitap ve çay paylaştığı kuşaklararası bilgelik illüstrasyonu" }
+  ];
+  function epochFor(bandId) {
+    for (var i = 0; i < EPOCHS.length; i++) {
+      if (EPOCHS[i].bands.indexOf(bandId) > -1) return EPOCHS[i];
+    }
+    return EPOCHS[0];
+  }
+
   A.U = {
-    famIcon: famIcon, roman: roman, ekPill: ekPill,
+    famIcon: famIcon, roman: roman, ekPill: ekPill, EPOCHS: EPOCHS, epochFor: epochFor,
     $: function (id) { return document.getElementById(id); },
     esc: esc, num: num, fmtAge: fmtAge, fmtRange: fmtRange, xPos: xPos, ageAt: ageAt, bandOf: bandOf, bandAge: bandAge,
     overlap: overlap, pack: pack, famColor: famColor, statusPill: statusPill, kindPill: kindPill, meter: meter,
