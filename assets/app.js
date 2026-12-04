@@ -1,11 +1,22 @@
 /* Ruhsal Gelişim Atlası: ana görünümler (yaş, kuram, çizelge, deneyler) ve yönlendirme.
-   Beyin, karşılaştırma ve kaynakça görünümleri ayrı dosyalarda ATLAS.views altına kaydolur. */
+   Beyin, karşılaştırma ve kaynakça görünümleri ayrı dosyalarda ATLAS.views altına kaydolur.
+   2026-r2: Tam yaş kesiti, etkileşimli CDC 2022 tarama kontrolü, hızlı karşılaştırma tepsisi,
+   kuram/çizelge anlık süzme, çalışma sıralama ve atıf kopyalama eklendi (Usta, 2026). */
 (function () {
   "use strict";
   var A = window.ATLAS, U = A.U, $ = U.$, esc = U.esc;
   var thById = U.thById, expById = U.expById, famById = U.famById, NB = U.NB;
 
-  var state = A.state = { view: "kapak", age: "a2", theory: "erikson", fams: {}, expStatus: 0, expKind: "", expQ: "", brainAge: 1, brainRegion: "dlpfc", compare: ["freud", "erikson"], compareNeuro: true };
+  var state = A.state = {
+    view: "kapak", age: "a2", theory: "erikson", fams: {},
+    expStatus: 0, expKind: "", expQ: "", expSort: "year-asc",
+    brainAge: 1, brainRegion: "dlpfc",
+    compare: ["freud", "erikson"], compareNeuro: true,
+    exactAge: null, cdcMode: false,
+    lensQ: "", lensNeuroOnly: false,
+    tiQ: "", tiFilter: "all",
+    chartQ: ""
+  };
   A.families.forEach(function (f) { state.fams[f.id] = true; });
   try {
     var saved = JSON.parse(localStorage.getItem("ruhsal-atlas") || "{}");
@@ -19,6 +30,75 @@
   var save = A.save = function () {
     try { localStorage.setItem("ruhsal-atlas", JSON.stringify({ age: state.age, theory: state.theory, fams: state.fams, compare: state.compare, brainAge: state.brainAge, brainRegion: state.brainRegion })); } catch (e) { /* yok say */ }
   };
+
+  /* Etkileşimli CDC 2022 kontrol durumu */
+  var CDC_KEY = "ruhsal-atlas-cdc";
+  var cdcChecks = {};
+  try { cdcChecks = JSON.parse(localStorage.getItem(CDC_KEY) || "{}") || {}; } catch (e) { cdcChecks = {}; }
+  function saveCdc() { try { localStorage.setItem(CDC_KEY, JSON.stringify(cdcChecks)); } catch (e) {} }
+
+  /* Hızlı karşılaştırma kuyruğu (en fazla 3 kuram) */
+  var cmpQueue = [];
+  function renderCmpTray() {
+    var tray = $("cmpTray");
+    if (!tray) return;
+    if (!cmpQueue.length) { tray.hidden = true; return; }
+    tray.hidden = false;
+    tray.innerHTML = '<div class="cmp-tray-chips">' + cmpQueue.map(function (id) {
+      var t = thById[id];
+      return '<span class="cmp-tray-chip">' + esc(t ? t.who.split(/ ve |;|,/)[0] : id) +
+        ' <button type="button" data-tray-rm="' + id + '" aria-label="Çıkar">×</button></span>';
+    }).join("") + '</div>' +
+      '<button type="button" class="btn btn-xs" id="trayGo"' + (cmpQueue.length < 2 ? " disabled" : "") + '>Karşılaştır (' + cmpQueue.length + '/3) →</button>' +
+      '<button type="button" class="btn ghost btn-xs" id="trayClear">Temizle</button>';
+  }
+  function toggleCmpQueue(tid) {
+    if (!thById[tid]) return;
+    var idx = cmpQueue.indexOf(tid);
+    if (idx > -1) {
+      cmpQueue.splice(idx, 1);
+    } else {
+      if (cmpQueue.length >= 3) {
+        if (A.toast) A.toast("En fazla 3 kuram aynı anda karşılaştırılabilir.");
+        return;
+      }
+      cmpQueue.push(tid);
+    }
+    renderCmpTray();
+    if (state.view === "yas") renderAgeLensesOnly();
+  }
+  if ($("cmpTray")) {
+    $("cmpTray").addEventListener("click", function (e) {
+      var rm = e.target.closest("[data-tray-rm]");
+      if (rm) { toggleCmpQueue(rm.dataset.trayRm); return; }
+      if (e.target.closest("#trayClear")) { cmpQueue = []; renderCmpTray(); if (state.view === "yas") renderAgeLensesOnly(); return; }
+      if (e.target.closest("#trayGo") && cmpQueue.length >= 2) {
+        var ids = cmpQueue.slice();
+        cmpQueue = [];
+        renderCmpTray();
+        nav.compare(ids);
+      }
+    });
+  }
+
+  function fold(s) {
+    return String(s == null ? "" : s).toLocaleLowerCase("tr").replace(/[çğıöşüâîû]/g, function (c) {
+      return { "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u", "â": "a", "î": "i", "û": "u" }[c];
+    });
+  }
+  function copyText(txt, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        if (A.toast) A.toast(msg || "Panoya kopyalandı.");
+      }, function () {
+        if (A.toast) A.toast("Kopyalama desteklenmiyor.");
+      });
+    } else if (A.toast) {
+      A.toast("Kopyalama desteklenmiyor.");
+    }
+  }
+  A.copyText = copyText;
+
   var visibleTheories = A.visibleTheories = function () { return A.theories.filter(function (t) { return state.fams[t.fam]; }); };
 
   var ICONS = {
@@ -44,6 +124,7 @@
     });
     $("familyFilter").innerHTML = html;
   }
+  A.renderFamilies = renderFamilies;
   $("familyFilter").addEventListener("click", function (e) {
     var b = e.target.closest("button");
     if (!b) return;
@@ -76,6 +157,12 @@
     });
     return out;
   }
+  function updateStripArrows() {
+    var strip = $("ageStrip"), prev = $("ageStripPrev"), next = $("ageStripNext");
+    if (!strip || !prev || !next) return;
+    prev.disabled = strip.scrollLeft <= 4;
+    next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
+  }
   function renderAgeStrip() {
     var counts = A.ages.map(function (b) { return theoriesInBand(b).length; });
     var max = Math.max.apply(null, counts.concat([1]));
@@ -85,19 +172,142 @@
     }).join("");
     var sel = $("ageStrip").querySelector('[aria-selected="true"]');
     if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "nearest", inline: "center" });
+    setTimeout(updateStripArrows, 40);
   }
+  if ($("ageStripPrev")) {
+    $("ageStripPrev").addEventListener("click", function () { $("ageStrip").scrollBy({ left: -320, behavior: "smooth" }); });
+    $("ageStripNext").addEventListener("click", function () { $("ageStrip").scrollBy({ left: 320, behavior: "smooth" }); });
+    $("ageStrip").addEventListener("scroll", updateStripArrows, { passive: true });
+    window.addEventListener("resize", updateStripArrows);
+  }
+
+  /* Tam Yaş Kesiti Çubuğu */
+  function renderExactAgeBar() {
+    var bar = $("exactAgeBar");
+    if (!bar) return;
+    var valNum = state.exactAge != null ? (state.exactAge < 2 ? Math.round(state.exactAge * 12) : Math.round(state.exactAge * 10) / 10) : "";
+    var valUnit = state.exactAge != null && state.exactAge < 2 ? "ay" : "yas";
+    var presets = [[0.75, "9 ay"], [1.5, "18 ay"], [3, "3 yaş"], [7, "7 yaş"], [15, "15 yaş"]];
+    var snapHtml = "";
+    if (state.exactAge != null) {
+      var age = state.exactAge, band = U.bandOf(age);
+      var picked = [];
+      var usedFam = {};
+      visibleTheories().forEach(function (t) {
+        if (picked.length >= 4 || usedFam[t.fam]) return;
+        var st = t.stages.filter(function (s) { return s.from <= age && age < s.to; })[0];
+        if (st) { usedFam[t.fam] = 1; picked.push({ t: t, s: st }); }
+      });
+      var topBrain = A.brain.regions.map(function (r) {
+        return { r: r, m: Math.round(U.maturity(r, age) * 100), rate: U.maturityRate(r, age) };
+      }).sort(function (a, b) { return b.rate - a.rate; }).slice(0, 3);
+
+      snapHtml = '<div class="ea-snap">' +
+        '<div class="ea-snap-head"><div><b>' + esc(U.fmtAge(age)) + ' kesiti</b> · <span style="color:var(--muted)">' + esc(band.name) + ' (' + esc(band.range) + ')</span></div>' +
+        '<div class="cdc-ctl-row"><button type="button" class="btn ghost btn-xs" id="eaBrain">Beyin haritasında aç →</button>' +
+        '<button type="button" class="btn ghost btn-xs" id="eaCopy">Özeti Kopyala</button>' +
+        '<button type="button" class="btn ghost btn-xs" id="eaClear">Kapat</button></div></div>' +
+        '<div class="ea-snap-grid">' +
+        picked.map(function (x) {
+          return '<div class="ea-mini" style="--c:' + U.famColor(x.t.fam) + '"><b>' + esc(x.t.who.split(/ ve |;|,/)[0]) + ': ' + esc(x.s.name) + '</b><span>' + esc(x.s.task) + '</span></div>';
+        }).join("") +
+        '<div class="ea-mini" style="--c:var(--f-neu)"><b>Bu yaşta en aktif beyin bölgeleri</b><span>' +
+        topBrain.map(function (x) { return esc(x.r.short || x.r.name) + " (%" + x.m + ")"; }).join(" · ") +
+        '</span></div></div></div>';
+    }
+    bar.innerHTML =
+      '<div class="ea-row">' +
+      '<span class="ea-label">Tam Yaş Kesiti</span>' +
+      '<div class="ea-input-group"><input type="number" id="eaNum" min="0" max="90" step="0.5" placeholder="Yaş" value="' + esc(valNum) + '" aria-label="Tam yaş değeri">' +
+      '<select id="eaUnit" aria-label="Birim"><option value="ay"' + (valUnit === "ay" ? " selected" : "") + '>ay</option><option value="yas"' + (valUnit === "yas" ? " selected" : "") + '>yaş</option></select></div>' +
+      '<button type="button" class="btn btn-xs" id="eaGo">Kesit Göster</button>' +
+      '<div class="ea-presets">' + presets.map(function (p) {
+        return '<button type="button" class="ea-chip" data-ea-age="' + p[0] + '">' + esc(p[1]) + '</button>';
+      }).join("") + '</div></div>' + snapHtml;
+  }
+  function jumpExactAge(years) {
+    if (isNaN(years) || years < 0) years = 0;
+    if (years > 90) years = 90;
+    state.exactAge = years;
+    var band = U.bandOf(years);
+    state.age = band.id;
+    save();
+    renderAgeStrip();
+    renderExactAgeBar();
+    renderAgeDetail();
+  }
+  if ($("exactAgeBar")) {
+    $("exactAgeBar").addEventListener("click", function (e) {
+      var p = e.target.closest("[data-ea-age]");
+      if (p) { jumpExactAge(+p.dataset.eaAge); return; }
+      if (e.target.closest("#eaGo")) {
+        var n = parseFloat($("eaNum").value);
+        if (isNaN(n)) { if (A.toast) A.toast("Lütfen geçerli bir yaş değeri girin."); return; }
+        var u = $("eaUnit").value;
+        jumpExactAge(u === "ay" ? n / 12 : n);
+        return;
+      }
+      if (e.target.closest("#eaClear")) { state.exactAge = null; renderExactAgeBar(); return; }
+      if (e.target.closest("#eaBrain") && state.exactAge != null) { nav.brain(state.exactAge); return; }
+      if (e.target.closest("#eaCopy") && state.exactAge != null) {
+        var age = state.exactAge, band = U.bandOf(age);
+        var lines = ["Ruhsal Gelişim Atlası — Tam Yaş Kesiti: " + U.fmtAge(age) + " (" + band.name + ")", "----------------------------------------", band.gist, ""];
+        visibleTheories().slice(0, 6).forEach(function (t) {
+          var st = t.stages.filter(function (s) { return s.from <= age && age < s.to; })[0];
+          if (st) lines.push("• " + t.who + " (" + t.name + "): " + st.name + " — " + st.task);
+        });
+        copyText(lines.join("\n"), U.fmtAge(age) + " gelişim kesiti panoya kopyalandı.");
+      }
+    });
+    $("exactAgeBar").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && e.target.id === "eaNum") {
+        var n = parseFloat($("eaNum").value);
+        if (!isNaN(n)) jumpExactAge($("eaUnit").value === "ay" ? n / 12 : n);
+      }
+    });
+  }
+
   function msList(items, cls) {
     return '<ul class="clean">' + items.map(function (m) {
       return '<li class="' + (cls || "") + '"><span class="when">' + esc(m[0]) + "</span><span>" + esc(m[1]) + (m[2] ? ' <cite>' + esc(m[2]) + "</cite>" : "") + "</span></li>";
     }).join("") + "</ul>";
   }
+
+  function cdcItemKey(bandId, ageLabel, domKey, idx) {
+    return bandId + "|" + ageLabel + "|" + domKey + "|" + idx;
+  }
+
   function milestonesHtml(b) {
     var html = "";
     if (b.cdc && b.cdc.length) {
+      var total = 0, okN = 0, flagN = 0;
+      b.cdc.forEach(function (c) {
+        DOMAINS.forEach(function (d) {
+          (c[d[0]] || []).forEach(function (_, idx) {
+            total++;
+            var st = cdcChecks[cdcItemKey(b.id, c.age, d[0], idx)] || "";
+            if (st === "ok") okN++;
+            else if (st === "flag") flagN++;
+          });
+        });
+      });
+
       html += '<div class="cdc-head"><span class="cdc-badge">CDC 2022</span><span>Çocukların en az %75\'inin bu yaşta ulaşması beklenir (Zubler ve ark., 2022)</span></div>';
+      if (state.cdcMode) {
+        html += '<div class="cdc-summary-bar' + (flagN ? " has-flag" : "") + '">' +
+          '<span><b>' + okN + ' / ' + total + '</b> basamağa ulaşıldı' + (flagN ? ' · <b style="color:var(--bad)">' + flagN + ' izlem / değerlendirme gerekli</b>' : '') + ' <span style="color:var(--muted)">(1 tık ✓, 2. tık ! izlem)</span></span>' +
+          '<div class="cdc-ctl-row"><button type="button" class="btn ghost btn-xs" id="cdcCopyReport">Özeti Kopyala</button>' +
+          '<button type="button" class="btn ghost btn-xs" id="cdcResetBand">Sıfırla</button></div></div>';
+      }
       html += b.cdc.map(function (c) {
         return '<div class="cdc-age"><h4 class="cdc-age-h">' + esc(c.age) + '</h4><div class="milestones">' + DOMAINS.filter(function (d) { return c[d[0]] && c[d[0]].length; }).map(function (d) {
-          return '<div class="ms"><h5>' + ICONS[d[0]] + esc(d[1]) + '</h5><ul class="clean">' + c[d[0]].map(function (m) { return "<li><span>" + esc(m) + "</span></li>"; }).join("") + "</ul></div>";
+          return '<div class="ms"><h5>' + ICONS[d[0]] + esc(d[1]) + '</h5><ul class="clean">' + c[d[0]].map(function (m, idx) {
+            if (!state.cdcMode) return "<li><span>" + esc(m) + "</span></li>";
+            var key = cdcItemKey(b.id, c.age, d[0], idx);
+            var st = cdcChecks[key] || "";
+            var glyph = st === "ok" ? "✓" : st === "flag" ? "!" : "";
+            return '<li><button type="button" class="cdc-check-btn" data-cdc-key="' + esc(key) + '" data-st="' + st + '" aria-pressed="' + (st !== "") + '"><span class="cdc-box" aria-hidden="true">' + glyph + '</span><span>' + esc(m) + '</span></button></li>';
+          }).join("") + "</ul></div>";
         }).join("") + "</div></div>";
       }).join("");
       if (b.msx) {
@@ -115,6 +325,48 @@
     }
     return html;
   }
+
+  function buildAgeLensesHtml(b) {
+    var q = fold(state.lensQ);
+    var bands = theoriesInBand(b).filter(function (x) {
+      if (state.lensNeuroOnly) {
+        var hasN = x.stages.some(function (s) { return s.neuro && s.neuro !== "-"; });
+        if (!hasN) return false;
+      }
+      if (q) {
+        var hay = fold(x.t.who + " " + x.t.name + " " + x.stages.map(function (s) { return s.name + " " + s.task + " " + (s.neuro || ""); }).join(" "));
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    if (!bands.length) {
+      return '<p class="empty">Bu süzgece uyan kuram bulunamadı. Aramayı temizleyin ya da üstten aile ekleyin.</p>';
+    }
+    return '<div class="lens-grid">' + bands.map(function (x) {
+      var primary = x.stages.slice().sort(function (p, q2) { return U.overlap(q2, b) - U.overlap(p, b); })[0];
+      var others = x.stages.filter(function (s) { return s !== primary; });
+      var idx = x.t.stages.indexOf(primary);
+      var inCmp = cmpQueue.indexOf(x.t.id) > -1;
+      return '<div class="lens-card-wrap">' +
+        '<button type="button" class="lens" data-theory="' + x.t.id + '" data-stage="' + idx + '" style="--c:' + U.famColor(x.t.fam) + '">' +
+        '<span class="who">' + U.famIcon(x.t.fam) + esc(x.t.who) + (x.t.rare ? ' <span class="rare-dot" title="Az bilinen kuram">◆</span>' : "") + '<span class="yrs">' + esc(U.fmtRange(primary.from, primary.to)) + "</span></span>" +
+        "<h4>" + esc(primary.name) + "</h4>" +
+        '<span class="task">' + esc(primary.task) + "</span>" +
+        (others.length ? '<span class="who">Bu dönemde ayrıca: ' + others.map(function (s) { return esc(s.name); }).join(", ") + "</span>" : "") +
+        (primary.neuro && primary.neuro !== "-" ? '<span class="neuro-link"><b>Beyin:</b> ' + esc(primary.neuro) + "</span>" : "") +
+        "</button>" +
+        '<button type="button" class="lens-cmp-btn' + (inCmp ? " in" : "") + '" data-cmp-toggle="' + x.t.id + '" title="Karşılaştırma listesine ekle/çıkar">' + (inCmp ? "✓ Kıyaslamada" : "+ Kıyasla") + '</button>' +
+        '</div>';
+    }).join("") + "</div>";
+  }
+
+  function renderAgeLensesOnly() {
+    var wrap = $("ageLensSlot");
+    if (!wrap) return;
+    var b = A.ages.find(function (a) { return a.id === state.age; });
+    if (b) wrap.innerHTML = buildAgeLensesHtml(b);
+  }
+
   function renderAgeDetail() {
     var i = A.ages.findIndex(function (a) { return a.id === state.age; });
     var b = A.ages[i];
@@ -122,18 +374,6 @@
     var flags = b.flags && b.flags.length ? '<div class="flags"><div class="panel-title">Değerlendirme gerektiren durumlar</div><ul class="ticks">' + b.flags.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
       (b.cdc && b.cdc.length && A.cdcMeta ? '<p class="act-early"><b>CDC "Erken davranın":</b> ' + esc(A.cdcMeta.actEarly) + "</p>" : "") + "</div>" : "";
     var bands = theoriesInBand(b);
-    var lenses = bands.map(function (x) {
-      var primary = x.stages.slice().sort(function (p, q) { return U.overlap(q, b) - U.overlap(p, b); })[0];
-      var others = x.stages.filter(function (s) { return s !== primary; });
-      var idx = x.t.stages.indexOf(primary);
-      return '<button type="button" class="lens" data-theory="' + x.t.id + '" data-stage="' + idx + '" style="--c:' + U.famColor(x.t.fam) + '">' +
-        '<span class="who">' + U.famIcon(x.t.fam) + esc(x.t.who) + (x.t.rare ? ' <span class="rare-dot" title="Az bilinen kuram">◆</span>' : "") + '<span class="yrs">' + esc(U.fmtRange(primary.from, primary.to)) + "</span></span>" +
-        "<h4>" + esc(primary.name) + "</h4>" +
-        '<span class="task">' + esc(primary.task) + "</span>" +
-        (others.length ? '<span class="who">Bu dönemde ayrıca: ' + others.map(function (s) { return esc(s.name); }).join(", ") + "</span>" : "") +
-        (primary.neuro && primary.neuro !== "-" ? '<span class="neuro-link"><b>Beyin:</b> ' + esc(primary.neuro) + "</span>" : "") +
-        "</button>";
-    }).join("");
     var dx = b.dx && b.dx.length ? '<section class="panel dxp"><div class="panel-title">Psikopatoloji penceresi <span class="tag">DSM-5-TR' + (b.to <= 6 ? " · DC:0-5" : "") + "</span></div><dl class=\"dxl\">" +
       b.dx.map(function (d) { return "<dt>" + esc(d[0]) + "</dt><dd>" + esc(d[1] || "") + "</dd>"; }).join("") + "</dl></section>" : "";
     var tools = b.tools && b.tools.length ? '<section class="panel toolp"><div class="panel-title">Tarama ve değerlendirme</div><ul class="ticks">' + b.tools.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></section>" : "";
@@ -144,15 +384,21 @@
       return "<div><dt>" + esc(n[0]) + "</dt><dd>" + esc(n[1]) + (links ? '<span class="tr-go">' + links + "</span>" : "") + U.refLinks(n[2]) + "</dd></div>";
     }).join("") + "</dl></section>" : "";
     var brainMini = A.views.beyin && A.views.beyin.mini ? '<button type="button" class="mini-brain" id="openBrain" aria-label="Bu yaşı beyin haritasında aç">' + A.views.beyin.mini(U.bandAge(b)) + '<span>Beyin haritasında aç →</span></button>' : "";
+    var cdcToggleBtn = b.cdc && b.cdc.length
+      ? '<button type="button" class="btn ' + (state.cdcMode ? "" : "ghost") + ' btn-xs" id="cdcToggleMode" aria-pressed="' + state.cdcMode + '">' + (state.cdcMode ? "✓ Kontrol Modu Açık" : "✓ Basamakları İşaretle") + "</button>"
+      : "";
+
     $("ageDetail").innerHTML =
       '<div class="age-head"><div><div class="range">' + esc(b.range.toLocaleUpperCase("tr")) + "</div><h2>" + esc(b.name) + "</h2></div>" +
       '<div class="pager"><button type="button" id="agePrev"' + (i === 0 ? " disabled" : "") + '>← Önceki</button><button type="button" id="ageNext"' + (i === NB - 1 ? " disabled" : "") + '>Sonraki →</button><button type="button" class="btn" id="ageSun">▶ Bu dönemi sun</button></div>' +
       '<p class="gist">' + esc(b.gist) + "</p></div>" +
-      '<div class="age-grid"><section class="panel"><div class="panel-title">Gelişim basamakları</div>' + milestonesHtml(b) + flags + "</section>" +
+      '<div class="age-grid"><section class="panel' + (state.cdcMode ? " cdc-interactive" : "") + '"><div class="cdc-panel-head"><div class="panel-title">Gelişim basamakları</div>' + cdcToggleBtn + '</div>' + milestonesHtml(b) + flags + "</section>" +
       '<aside class="age-side"><section class="panel neuro"><div class="panel-title">Beyinde neler oluyor</div>' + brainMini + '<ul class="clean">' + b.neuro.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
       (b.clinic ? '<div class="clin">' + b.clinic + "</div>" : "") + "</section>" + dx + tools + "</aside></div>" + tr +
-      '<div class="section-h"><h3>Kuramlar bu dönemi nasıl okur?</h3><span>' + bands.length + " kuram · ◆ az bilinen · ayrıntı için karta dokunun</span></div>" +
-      (lenses ? '<div class="lens-grid">' + lenses + "</div>" : '<p class="empty">Seçili kuram ailelerinde bu dönemi ele alan kuram yok. Üstteki filtreden aile ekleyin.</p>') +
+      '<div class="section-h"><h3>Kuramlar bu dönemi nasıl okur?</h3><span>' + bands.length + " kuram · ◆ az bilinen · + Kıyasla ile 2–3 kuram seçin</span></div>" +
+      '<div class="lens-toolbar"><input type="search" id="lensSearch" placeholder="Bu dönemdeki kuramlarda süz… (ör. Piaget, bağlanma, kimlik)" value="' + esc(state.lensQ) + '">' +
+      '<label class="chk"><input type="checkbox" id="lensNeuroOnly"' + (state.lensNeuroOnly ? " checked" : "") + '> Sadece beyin bağlantılı</label></div>' +
+      '<div id="ageLensSlot">' + buildAgeLensesHtml(b) + '</div>' +
       ageCases(b) +
       '<div class="section-h"><h3>Bu döneme ait deneyler</h3><span>' + b.exps.length + " çalışma</span></div>" + expMini(b.exps);
   }
@@ -165,8 +411,8 @@
   }
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function setAge(id) {
-    state.age = id; save();
-    var run = function () { renderAgeStrip(); renderAgeDetail(); };
+    state.age = id; state.exactAge = null; save();
+    var run = function () { renderAgeStrip(); renderExactAgeBar(); renderAgeDetail(); };
     if (document.startViewTransition && !reduceMotion) document.startViewTransition(run);
     else { run(); var d = $("ageDetail"); d.classList.remove("swap"); void d.offsetWidth; d.classList.add("swap"); }
   }
@@ -178,8 +424,53 @@
     e.preventDefault(); setAge(A.ages[i].id);
     var btn = $("ageStrip").querySelector('[data-age="' + state.age + '"]'); if (btn) btn.focus();
   });
+  $("ageDetail").addEventListener("input", function (e) {
+    if (e.target.id === "lensSearch") { state.lensQ = e.target.value; renderAgeLensesOnly(); }
+  });
+  $("ageDetail").addEventListener("change", function (e) {
+    if (e.target.id === "lensNeuroOnly") { state.lensNeuroOnly = e.target.checked; renderAgeLensesOnly(); }
+  });
   $("ageDetail").addEventListener("click", function (e) {
     var t;
+    if ((t = e.target.closest("[data-cmp-toggle]"))) { e.stopPropagation(); toggleCmpQueue(t.dataset.cmpToggle); return; }
+    if ((t = e.target.closest("#cdcToggleMode"))) { state.cdcMode = !state.cdcMode; renderAgeDetail(); return; }
+    if ((t = e.target.closest("[data-cdc-key]"))) {
+      var k = t.dataset.cdcKey;
+      var cur = cdcChecks[k] || "";
+      var next = cur === "" ? "ok" : cur === "ok" ? "flag" : "";
+      if (next) cdcChecks[k] = next; else delete cdcChecks[k];
+      saveCdc(); renderAgeDetail(); return;
+    }
+    if ((t = e.target.closest("#cdcResetBand"))) {
+      var b0 = A.ages.find(function (a) { return a.id === state.age; });
+      if (b0) Object.keys(cdcChecks).forEach(function (k) { if (k.indexOf(b0.id + "|") === 0) delete cdcChecks[k]; });
+      saveCdc(); renderAgeDetail();
+      if (A.toast) A.toast("Bu dönemin CDC işaretleri sıfırlandı.");
+      return;
+    }
+    if ((t = e.target.closest("#cdcCopyReport"))) {
+      var b1 = A.ages.find(function (a) { return a.id === state.age; });
+      if (b1 && b1.cdc) {
+        var okL = [], flL = [], unL = [];
+        b1.cdc.forEach(function (c) {
+          DOMAINS.forEach(function (d) {
+            (c[d[0]] || []).forEach(function (m, idx) {
+              var st = cdcChecks[cdcItemKey(b1.id, c.age, d[0], idx)] || "";
+              var line = "[" + c.age + " · " + d[1] + "] " + m;
+              if (st === "ok") okL.push(line);
+              else if (st === "flag") flL.push(line);
+              else unL.push(line);
+            });
+          });
+        });
+        var rep = "CDC 2022 Gelişim Basamakları Kontrol Özeti — " + b1.name + " (" + b1.range + ")\n" +
+          "Ulaşılan: " + okL.length + " | İzlem/Gecikme: " + flL.length + " | İşaretlenmemiş: " + unL.length + "\n\n" +
+          (flL.length ? "İZLEM / DEĞERLENDİRME GEREKTİRENLER:\n" + flL.map(function (x) { return "! " + x; }).join("\n") + "\n\n" : "") +
+          (okL.length ? "ULAŞILAN BASAMAKLAR:\n" + okL.map(function (x) { return "✓ " + x; }).join("\n") : "");
+        copyText(rep, "CDC 2022 kontrol özeti panoya kopyalandı.");
+      }
+      return;
+    }
     if ((t = e.target.closest("#ageSun"))) { A.deck.open({ type: "age", id: state.age }); }
     else if ((t = e.target.closest("#agePrev, #ageNext"))) {
       var i = A.ages.findIndex(function (a) { return a.id === state.age; }) + (t.id === "ageNext" ? 1 : -1);
@@ -194,18 +485,45 @@
   });
 
   /* ---------- KURAM GÖRÜNÜMÜ ---------- */
-  function renderTheoryIndex() {
-    var vis = visibleTheories();
-    if (vis.length && !state.fams[thById[state.theory].fam]) state.theory = vis[0].id;
+  function buildTheoryListHtml() {
+    var q = fold(state.tiQ);
+    var vis = visibleTheories().filter(function (t) {
+      if (state.tiFilter === "profile" && !(A.profiles && A.profiles[t.id])) return false;
+      if (state.tiFilter === "rare" && !t.rare) return false;
+      if (q) {
+        var hay = fold(t.name + " " + t.who + " " + t.core + " " + t.years);
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
     var html = "";
     A.families.forEach(function (f) {
       var ts = vis.filter(function (t) { return t.fam === f.id; });
       if (!ts.length) return;
       html += '<div class="ti-group" style="--c:' + f.color + '"><h5>' + U.famIcon(f.id) + esc(f.name) + "</h5>" + ts.map(function (t) {
-        return '<button type="button" class="ti-btn" data-theory="' + t.id + '" aria-current="' + (t.id === state.theory) + '" style="--c:' + f.color + '"><span class="nm">' + esc(t.name) + '</span><span class="sb">' + esc(t.who) + (t.rare ? " · az bilinen" : "") + "</span></button>";
+        var hasProf = A.profiles && A.profiles[t.id];
+        return '<button type="button" class="ti-btn" data-theory="' + t.id + '" aria-current="' + (t.id === state.theory) + '" style="--c:' + f.color + '"><span class="nm">' + esc(t.name) + (hasProf ? ' <span style="color:var(--accent);font-size:0.8em" title="Ayrıntılı profil">●</span>' : "") + '</span><span class="sb">' + esc(t.who) + (t.rare ? " · az bilinen" : "") + "</span></button>";
       }).join("") + "</div>";
     });
-    $("theoryIndex").innerHTML = html || '<p class="empty">Filtrede seçili aile yok.</p>';
+    return html || '<p class="empty">Süzgece uyan kuram yok.</p>';
+  }
+  function renderTheoryIndex() {
+    var vis = visibleTheories();
+    if (vis.length && !state.fams[thById[state.theory].fam]) state.theory = vis[0].id;
+    var wrap = $("theoryIndex");
+    if (!wrap.querySelector("#tiList")) {
+      wrap.innerHTML =
+        '<div class="ti-search-wrap">' +
+        '<input type="search" id="tiSearch" placeholder="42 kuramda süz… (ör. Freud, bağlanma)" value="' + esc(state.tiQ) + '">' +
+        '<div class="ti-filter-pills" id="tiFilterPills">' +
+        '<button type="button" class="ti-pill' + (state.tiFilter === "all" ? " on" : "") + '" data-tf="all">Tümü</button>' +
+        '<button type="button" class="ti-pill' + (state.tiFilter === "profile" ? " on" : "") + '" data-tf="profile">Ayrıntılı</button>' +
+        '<button type="button" class="ti-pill' + (state.tiFilter === "rare" ? " on" : "") + '" data-tf="rare">Az bilinen ◆</button>' +
+        '</div></div><div id="tiList"></div>';
+    } else {
+      wrap.querySelectorAll("[data-tf]").forEach(function (b) { b.classList.toggle("on", b.dataset.tf === state.tiFilter); });
+    }
+    $("tiList").innerHTML = buildTheoryListHtml();
   }
   function miniAxis(t) {
     var items = t.stages.map(function (s, i) { return { from: s.from, to: s.to, i: i, s: s }; });
@@ -256,73 +574,77 @@
       visibleTheories().map(function (x) { return '<option value="' + x.id + '"' + (x.id === t.id ? " selected" : "") + ">" + esc(x.who + ": " + x.name) + "</option>"; }).join("") + "</select></div>";
     function sec(id, title, inner, aside) { return '<section class="td-sec" id="ts-' + id + '"><div class="section-h"><h3>' + esc(title) + "</h3>" + (aside ? "<span>" + aside + "</span>" : "") + "</div>" + inner + "</section>"; }
     var navItems = [];
-    function nav(id, title) { navItems.push([id, title]); }
+    function addNav(id, title) { navItems.push([id, title]); }
     var html = "";
     if (P) {
-      nav("kuramci", "Kuramcı ve dönemi");
+      addNav("kuramci", "Kuramcı ve dönemi");
       html += sec("kuramci", "Kuramcı ve dönemi", '<div class="bio-grid"><div><p class="life">' + esc(P.life) + "</p>" + P.bio.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
         '<ol class="tl">' + P.timeline.map(function (y) { return '<li><span class="tl-y">' + y[0] + "</span><span>" + esc(y[1]) + "</span></li>"; }).join("") + "</ol></div>");
-      nav("kavramlar", "Temel kavramlar");
+      addNav("kavramlar", "Temel kavramlar");
       html += sec("kavramlar", "Temel kavramlar", '<dl class="concepts">' + P.concepts.map(function (c) { return "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>"; }).join("") + "</dl>", P.concepts.length + " kavram");
     }
-    nav("evreler", "Evreler");
+    addNav("evreler", "Evreler");
     var summary = pf ? '<details class="stage-sum"><summary>Evre özet tablosu</summary><div class="cmp-scroll"><table class="cmp sum"><thead><tr><th>Evre</th><th>Yaş</th>' + pf.labels.map(function (l) { return "<th>" + esc(l) + "</th>"; }).join("") + "</tr></thead><tbody>" +
       t.stages.map(function (s, i) { return "<tr><th scope=\"row\">" + esc(s.name) + "</th><td>" + esc(U.fmtRange(s.from, s.to)) + "</td>" + (pf.rows[i] || []).map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></details>" : "";
     html += sec("evreler", "Evreler", '<div class="panel-title">Yaş ekseninde basamaklar</div><div style="--c:' + f.color + '">' + miniAxis(t) + "</div>" + summary + '<div class="stages" style="--c:' + f.color + '">' + stages + "</div>", t.stages.length + " evre");
     if (P && P.evolution) {
-      nav("gelisim", "Kuramın gelişimi");
+      addNav("gelisim", "Kuramın gelişimi");
       html += sec("gelisim", "Kuramın gelişimi", '<ol class="tl evo">' + P.evolution.map(function (y) { return '<li><span class="tl-y">' + y[0] + "</span><span>" + esc(y[1]) + "</span></li>"; }).join("") + "</ol>");
     }
     if (P && P.classic) {
-      nav("klasik", "Klasik vaka ve deney");
+      addNav("klasik", "Klasik vaka ve deney");
       html += sec("klasik", P.classic.title, '<div class="classic"><div class="classic-text">' + P.classic.text.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
         '<aside class="panel crit"><div class="panel-title">Eleştiri ve yeniden değerlendirme</div>' + P.classic.critique.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</aside></div>" +
         (P.classic.exps && P.classic.exps.length ? expMini(P.classic.exps, t.id) : ""), "Klasik vaka ve deney");
     }
-    nav("biyoloji", "Biyoloji ve eleştiri");
+    addNav("biyoloji", "Biyoloji ve eleştiri");
     html += sec("biyoloji", "Biyolojik bakış ve eleştiriler", '<div class="td-cols"><section class="panel bio"><div class="panel-title">Biyolojik bakış açısı</div>' + t.bio.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</section>" +
       '<section class="panel crit"><div class="panel-title">Eleştiriler ve sınırlılıklar</div>' + t.crit.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</section></div>");
-    if (t.clinic) { nav("klinik", "Klinik uygulama"); html += sec("klinik", "Klinik uygulama", '<section class="panel clinic-p"><p>' + esc(t.clinic) + "</p></section>"); }
+    if (t.clinic) { addNav("klinik", "Klinik uygulama"); html += sec("klinik", "Klinik uygulama", '<section class="panel clinic-p"><p>' + esc(t.clinic) + "</p></section>"); }
     if (P && P.vignette) {
       var v = P.vignette;
-      nav("vinyet", "Klinik vinyet");
+      addNav("vinyet", "Klinik vinyet");
       html += sec("vinyet", "Klinik vinyet: " + v.title, '<div class="vignette"><section class="v-case"><div class="panel-title">Vaka</div><p>' + esc(v.case) + "</p></section>" +
         '<section class="v-classic" style="--c:' + f.color + '"><div class="panel-title">Kuramın formülasyonu</div><p>' + esc(v.classic) + "</p></section>" +
         '<section class="v-modern"><div class="panel-title">Güncel kanıta dayalı yaklaşım</div><p>' + esc(v.modern) + "</p></section></div>", "Eğitim amaçlı kurgusal vaka");
     }
     if (P && P.misconceptions) {
-      nav("yanlis", "Yanlış anlamalar");
+      addNav("yanlis", "Yanlış anlamalar");
       html += sec("yanlis", "Sık yapılan yanlış anlamalar", '<ul class="miscon">' + P.misconceptions.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>");
     }
     if (P && P.measures) {
-      nav("olcum", "Ölçüm araçları");
+      addNav("olcum", "Ölçüm araçları");
       html += sec("olcum", "Kurama dayalı ölçüm ve değerlendirme araçları", '<dl class="measures">' + P.measures.map(function (m) { return "<div><dt>" + esc(m[0]) + "</dt><dd>" + esc(m[1]) + "</dd></div>"; }).join("") + "</dl>");
     }
     var tcases = A.views.vaka ? A.views.vaka.casesForTheory(t.id) : [];
     if (tcases.length) {
-      nav("vakalar", "Vakalarda");
+      addNav("vakalar", "Vakalarda");
       html += sec("vakalar", "Bu kuram vakalarda", '<div class="cf-lenses">' + tcases.map(function (c) {
         var l = c.lenses.filter(function (x) { return x[0] === t.id; })[0];
         return '<button type="button" class="cf-lens as-btn" data-case="' + c.id + '" style="--c:' + f.color + '"><div class="who">' + esc(c.ageLabel) + "</div><h4>" + esc(c.title) + "</h4><p>" + esc(l[1]) + '</p><span class="linkish">Vakayı aç →</span></button>';
       }).join("") + "</div>", tcases.length + " vaka · Vaka modu");
     }
-    nav("kanit", "Kanıtlar");
+    addNav("kanit", "Kanıtlar");
     html += sec("kanit", "Kanıtlar ve deneyler", expMini(related, t.id), related.length + " çalışma");
-    if (t.primary && t.primary.length) { nav("kaynak", "Temel kaynaklar"); html += sec("kaynak", "Temel kaynaklar", '<ul class="refs primary">' + t.primary.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>"); }
+    if (t.primary && t.primary.length) { addNav("kaynak", "Temel kaynaklar"); html += sec("kaynak", "Temel kaynaklar", '<ul class="refs primary">' + t.primary.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>"); }
 
     var por = portraits(t);
+    var savedBm = A.bookmarks && A.bookmarks.has("theory:" + t.id);
     $("theoryDetail").innerHTML = select +
       '<header class="td-head' + (por ? " has-por" : "") + '" style="--c:' + f.color + '"><div class="td-main"><div class="tags"><span class="tag fam-tag" style="--c:' + f.color + '">' + U.famIcon(f.id) + esc(f.name) + "</span>" +
       (t.rare ? '<span class="tag rare">Ders kitaplarında az yer alır</span>' : "") + '<span class="tag">' + esc(t.years) + "</span>" + (P ? '<span class="tag rare">Ayrıntılı profil</span>' : "") + (P && P.ek ? U.ekPill(P) : "") + "</div>" +
       "<h2>" + esc(t.name) + '</h2><p class="by">' + esc(t.who) + '</p><p class="core">' + esc(t.core) + "</p>" +
       '<div class="td-actions"><button type="button" class="btn" id="thSun">▶ Bu kuramı sun</button><button type="button" class="btn ghost" id="cmpAdd">Karşılaştırmaya ekle</button>' +
+      '<button type="button" class="btn ghost bm-btn' + (savedBm ? " saved" : "") + '" data-bm-theory="' + t.id + '">' + (savedBm ? "★ Kaydedildi" : "☆ Kaydet") + '</button>' +
       presets.map(function (c) { return '<button type="button" class="btn ghost" data-preset="' + c.ids.join(",") + '">' + esc(c.ids.map(function (id) { return thById[id] ? thById[id].who.split(/ ve |;|,/)[0] : id; }).join(" ↔ ")) + "</button>"; }).join("") + "</div></div>" + por + "</header>" +
       '<nav class="td-nav" aria-label="Bu sayfada"><span>Bu sayfada</span>' + navItems.map(function (n) { return '<button type="button" data-jump="ts-' + n[0] + '">' + esc(n[1]) + "</button>"; }).join("") + "</nav>" +
       '<div class="td-facts"><div class="panel"><div class="panel-title">Gelişimin motoru</div><p>' + esc(t.engine) + '</p></div>' +
       '<div class="panel"><div class="panel-title">Yöntem</div><p>' + esc(t.method) + '</p></div>' +
       '<div class="panel"><div class="panel-title">Kanıt düzeyi ' + U.meter(t.ev) + "</div><p><b>" + esc(A.evidenceScale[t.ev]) + ".</b> " + esc(t.evNote) + "</p></div></div>" + html;
+    if (A.bindScrollSpy) A.bindScrollSpy($("theoryDetail"));
   }
-  /* Kuramcı portreleri: Wikimedia Commons'ta kamu malı, CC0, CC BY ya da CC BY-SA lisanslı fotoğraflar (atıfla); yoksa monogram */
+
+  /* Kuramcı portreleri */
   function licLink(p) { return p.licenseUrl ? '<a href="' + esc(p.licenseUrl) + '" target="_blank" rel="noopener">' + esc(p.license) + "</a>" : esc(p.license); }
   A.portraitLicense = licLink;
   function initials(name) {
@@ -358,7 +680,12 @@
     el.scrollIntoView({ block: "start" });
     setTimeout(function () { el.classList.remove("hl"); }, 2400);
   }
+  $("theoryIndex").addEventListener("input", function (e) {
+    if (e.target.id === "tiSearch") { state.tiQ = e.target.value; $("tiList").innerHTML = buildTheoryListHtml(); }
+  });
   $("theoryIndex").addEventListener("click", function (e) {
+    var tf = e.target.closest("[data-tf]");
+    if (tf) { state.tiFilter = tf.dataset.tf; renderTheoryIndex(); return; }
     var b = e.target.closest("[data-theory]");
     if (b) { state.theory = b.dataset.theory; save(); renderTheoryIndex(); renderTheoryDetail(); window.scrollTo(0, 0); }
   });
@@ -367,7 +694,16 @@
   });
   $("theoryDetail").addEventListener("click", function (e) {
     var t;
-    if ((t = e.target.closest("[data-jump]"))) { var el = $(t.dataset.jump); if (el) el.scrollIntoView({ block: "start" }); }
+    if ((t = e.target.closest("[data-bm-theory]"))) {
+      if (A.bookmarks) {
+        var tid = t.dataset.bmTheory, th = thById[tid];
+        var on = A.bookmarks.toggle("theory:" + tid, "Kuram", th ? th.name : tid, th ? th.who : "");
+        t.classList.toggle("saved", on);
+        t.textContent = on ? "★ Kaydedildi" : "☆ Kaydet";
+      }
+      return;
+    }
+    if ((t = e.target.closest("[data-jump]"))) { var el = $(t.dataset.jump); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }
     else if ((t = e.target.closest("[data-goage]"))) { state.age = t.dataset.goage; save(); location.hash = "yas"; }
     else if ((t = e.target.closest("#thSun"))) A.deck.open({ type: "theory", id: state.theory });
     else if ((t = e.target.closest("#cmpAdd"))) {
@@ -396,6 +732,7 @@
     return labelHtml + '<div class="ch-lane ' + cls + '" style="--c:' + color + ";min-height:" + (10 + b.rows * 34) + 'px">' + b.html + "</div>";
   }
   function renderChart() {
+    var q = fold(state.chartQ);
     var cols = A.ages.map(function (a) {
       return '<button type="button" class="ch-col" data-age="' + a.id + '"><b>' + esc(a.range) + "</b><span>" + esc(a.name) + "</span></button>";
     }).join("");
@@ -407,9 +744,16 @@
         return 'data-goage="' + U.bandOf(Math.max(it.from, -0.5)).id + '" data-tip="' + esc(it.label) + '" data-tip2="' + esc(U.fmtRange(it.from, it.to)) + '"';
       }, "var(--f-neu)");
     });
+    var shownCount = 0;
     A.families.forEach(function (f) {
-      var ts = visibleTheories().filter(function (t) { return t.fam === f.id; });
+      var ts = visibleTheories().filter(function (t) {
+        if (t.fam !== f.id) return false;
+        if (!q) return true;
+        var hay = fold(t.who + " " + t.name + " " + t.stages.map(function (s) { return s.name + " " + s.task; }).join(" "));
+        return hay.indexOf(q) > -1;
+      });
       if (!ts.length) return;
+      shownCount += ts.length;
       html += '<div class="ch-group" style="--c:' + f.color + '">' + U.famIcon(f.id) + esc(f.name) + "</div>";
       ts.forEach(function (t) {
         var items = t.stages.map(function (s, i) { return { from: s.from, to: s.to, label: s.name, i: i, s: s }; });
@@ -418,12 +762,17 @@
         }, f.color);
       });
     });
+    var cc = $("chartCount");
+    if (cc) cc.textContent = shownCount + " / " + visibleTheories().length + " kuram gösteriliyor";
     var chart = $("chart");
     var band = A.ages.find(function (a) { return a.id === state.age; }) || A.ages[0];
     var nowX = U.xPos(U.bandAge(band)) * 100;
     html += '<div class="ch-over" aria-hidden="true"><div class="ch-now" style="left:' + nowX + '%"><span>' + esc(band.range) + '</span></div><div class="ch-hover" hidden><span></span></div></div>';
     chart.innerHTML = html;
     chart.style.setProperty("--gridlines", "repeating-linear-gradient(to right, transparent 0, transparent calc(100% / " + NB + " - 1px), var(--line) calc(100% / " + NB + " - 1px), var(--line) calc(100% / " + NB + "))");
+  }
+  if ($("chartSearch")) {
+    $("chartSearch").addEventListener("input", function (e) { state.chartQ = e.target.value; renderChart(); });
   }
   $("chart").addEventListener("mousemove", function (e) {
     var over = $("chart").querySelector(".ch-over"); if (!over) return;
@@ -480,6 +829,7 @@
     $("statusLegend").innerHTML = [1, 2, 3].map(function (s) { return "<span>" + U.statusPill(s) + esc(A.status[s].desc) + "</span>"; }).join("") +
       '<span><span class="status sk">Müdahale</span>Kurama dayalı tedavi ya da önleme çalışması</span>' +
       '<span>' + U.ekPill({ ek: true }) + "Uyarlamada eklenen 2016-2026 çalışmaları (Usta, 2026)</span>";
+    if ($("expSort")) $("expSort").value = state.expSort;
   }
   function chip(id, neg) {
     var t = thById[id];
@@ -488,9 +838,9 @@
   }
   A.theoryChip = chip;
   function renderExps() {
-    var q = state.expQ.toLocaleLowerCase("tr");
+    var q = fold(state.expQ);
     var allFams = A.families.every(function (f) { return state.fams[f.id]; });
-    var list = A.experiments.slice().sort(function (a, b) { return a.year - b.year; }).filter(function (e) {
+    var list = A.experiments.slice().filter(function (e) {
       if (state.expKind === "ek" ? !e.ek : (state.expKind && e.kind !== state.expKind)) return false;
       if (!state.expKind && state.expStatus && e.st !== state.expStatus) return false;
       if (!allFams) {
@@ -498,20 +848,27 @@
         if (!linked) return false;
       }
       if (q) {
-        var hay = (e.title + " " + e.who + " " + e.method + " " + e.find + " " + e.note + " " + e.age).toLocaleLowerCase("tr");
+        var hay = fold(e.title + " " + e.who + " " + e.method + " " + e.find + " " + e.note + " " + e.age);
         if (hay.indexOf(q) < 0) return false;
       }
       return true;
     });
+    if (state.expSort === "year-desc") list.sort(function (a, b) { return b.year - a.year; });
+    else if (state.expSort === "status") list.sort(function (a, b) { return a.st - b.st || b.year - a.year; });
+    else list.sort(function (a, b) { return a.year - b.year; });
+
     $("expCount").textContent = list.length + " çalışma gösteriliyor";
     $("expList").innerHTML = list.length ? list.map(function (e) {
       var refs = A.expRefs ? U.refLinks(A.expRefs[e.id]) : "";
+      var savedBm = A.bookmarks && A.bookmarks.has("exp:" + e.id);
       return '<article class="exp" id="exp-' + e.id + '"><div class="top"><span class="yr">' + e.year + "</span>" + U.statusPill(e.st) + U.kindPill(e) + '<span class="tag">' + esc(e.age) + "</span></div>" +
         "<h4>" + esc(e.title) + '</h4><p class="who">' + esc(e.who) + "</p>" +
         "<dl><dt>Yöntem</dt><dd>" + esc(e.method) + "</dd><dt>Bulgu</dt><dd>" + esc(e.find) + "</dd></dl>" +
         (e.sup.length ? '<div class="rel"><span class="lbl">Destekler</span>' + e.sup.map(function (id) { return chip(id); }).join("") + "</div>" : "") +
         (e.ch.length ? '<div class="rel"><span class="lbl">Sorgular</span>' + e.ch.map(function (id) { return chip(id, true); }).join("") + "</div>" : "") +
         (e.note ? '<p class="note">' + esc(e.note) + "</p>" : "") +
+        '<div class="exp-foot-act"><button type="button" class="btn ghost btn-xs" data-copy-exp="' + e.id + '">Atıfı Kopyala</button>' +
+        '<button type="button" class="btn ghost btn-xs bm-btn' + (savedBm ? " saved" : "") + '" data-bm-exp="' + e.id + '">' + (savedBm ? "★ Kaydedildi" : "☆ Kaydet") + '</button></div>' +
         (refs ? '<details class="exp-refs"><summary>Kaynaklar</summary>' + refs + "</details>" : "") + "</article>";
     }).join("") : '<p class="empty">Bu ölçütlere uyan çalışma yok. Aramayı ya da filtreyi değiştirin.</p>';
   }
@@ -523,7 +880,31 @@
     renderExpControls(); renderExps();
   });
   $("expSearch").addEventListener("input", function (e) { state.expQ = e.target.value.trim(); renderExps(); });
+  if ($("expSort")) {
+    $("expSort").addEventListener("change", function (e) { state.expSort = e.target.value; renderExps(); });
+  }
   $("expList").addEventListener("click", function (e) {
+    var cp = e.target.closest("[data-copy-exp]");
+    if (cp) {
+      var ex = expById[cp.dataset.copyExp];
+      if (ex) {
+        var rKeys = (A.expRefs && A.expRefs[ex.id]) || [];
+        var rText = rKeys.map(function (k) { return A.refs && A.refs[k] ? A.refs[k].apa + (A.refs[k].doi ? " https://doi.org/" + A.refs[k].doi : "") : ""; }).filter(Boolean).join("\n");
+        var txt = ex.title + " (" + ex.year + ") — " + ex.who + "\nBulgu: " + ex.find + (rText ? "\nKaynak:\n" + rText : "");
+        copyText(txt, "Çalışma özeti ve atıfı panoya kopyalandı.");
+      }
+      return;
+    }
+    var bm = e.target.closest("[data-bm-exp]");
+    if (bm && A.bookmarks) {
+      var ex2 = expById[bm.dataset.bmExp];
+      if (ex2) {
+        var on = A.bookmarks.toggle("exp:" + ex2.id, "Çalışma", ex2.title, ex2.who + " · " + ex2.year);
+        bm.classList.toggle("saved", on);
+        bm.textContent = on ? "★ Kaydedildi" : "☆ Kaydet";
+      }
+      return;
+    }
     var b = e.target.closest("[data-theory]");
     if (b) nav.theory(b.dataset.theory, null);
   });
@@ -569,7 +950,7 @@
   var VIEWS = ["kapak", "yas", "kuram", "karsilastir", "vaka", "beyin", "cizelge", "deneyler", "calis", "ders", "kaynakca"];
   function renderCurrent() {
     var v = state.view;
-    if (v === "yas") { renderAgeStrip(); renderAgeDetail(); }
+    if (v === "yas") { renderAgeStrip(); renderExactAgeBar(); renderAgeDetail(); }
     else if (v === "kuram") { renderTheoryIndex(); renderTheoryDetail(); }
     else if (v === "cizelge") renderChart();
     else if (v === "deneyler") { renderExpControls(); renderExps(); }

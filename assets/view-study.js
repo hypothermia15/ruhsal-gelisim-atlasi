@@ -282,8 +282,8 @@
       '<div class="study-cardbar">' + sets + '<button type="button" class="btn ghost" id="cardReset">Bilinenleri sıfırla</button></div>' +
       '<button type="button" class="study-card' + (CARD.flipped ? " flipped" : "") + '" id="cardFlip" style="--c:' + U.famColor(c.t.fam) + '" aria-live="polite">' +
       '<span class="sc-who">' + U.famIcon(c.t.fam) + esc(tLabel(c.t)) + "</span>" +
-      (CARD.flipped ? '<span class="sc-term small">' + esc(c.term) + '</span><span class="sc-def">' + esc(c.def) + "</span>" : '<span class="sc-term">' + esc(c.term) + '</span><span class="sc-hint">Tanımı görmek için dokunun</span>') + "</button>" +
-      '<div class="study-actions">' + (CARD.flipped ? '<button type="button" class="btn" data-card="1">Biliyorum</button><button type="button" class="btn ghost" data-card="0">Tekrar göster</button>' : "") +
+      (CARD.flipped ? '<span class="sc-term small">' + esc(c.term) + '</span><span class="sc-def">' + esc(c.def) + "</span>" : '<span class="sc-term">' + esc(c.term) + '</span><span class="sc-hint">Tanımı görmek için dokunun <span class="kbd-hint">Boşluk</span></span>') + "</button>" +
+      '<div class="study-actions">' + (CARD.flipped ? '<button type="button" class="btn" data-card="1">Biliyorum <span class="kbd-hint">B</span></button><button type="button" class="btn ghost" data-card="0">Tekrar göster <span class="kbd-hint">T</span></button>' : "") +
       '<button type="button" class="btn ghost" data-card="skip">Sonraki kart →</button><button type="button" class="linkish" data-theory="' + c.t.id + '">Kuram profilini aç →</button></div></section>';
   }
 
@@ -357,6 +357,38 @@
     });
     view.addEventListener("change", function (e) {
       if (e.target.id === "cardSet") { S.cardSet = e.target.value; save(); dealCards(); render(); }
+    });
+    /* Klavye kısayolları: 1-4 test yanıtı, Enter/→ sonraki soru, Boşluk kart çevir, B/T kart değerlendir */
+    document.addEventListener("keydown", function (e) {
+      if (A.state.view !== "calis" || (A.exam && A.exam.active())) return;
+      var srch = document.getElementById("search");
+      if (srch && !srch.hidden) return;
+      var tg = e.target;
+      if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
+      if (R && R.i < R.qs.length) {
+        if (R.answered === -1 && /^[1-4]$/.test(e.key)) {
+          var idx = +e.key - 1;
+          if (idx < R.qs[R.i].opts.length) { e.preventDefault(); answer(idx); }
+          return;
+        }
+        if (R.answered > -1 && (e.key === "Enter" || e.key === "ArrowRight")) {
+          e.preventDefault();
+          var nx = document.getElementById("studyNext");
+          if (nx) nx.click();
+          return;
+        }
+      } else {
+        if (e.key === " ") {
+          var cf = document.getElementById("cardFlip");
+          if (cf) { e.preventDefault(); cf.click(); }
+        } else if (CARD.flipped && (e.key === "b" || e.key === "B")) {
+          var okb = view.querySelector('[data-card="1"]');
+          if (okb) { e.preventDefault(); okb.click(); }
+        } else if (CARD.flipped && (e.key === "t" || e.key === "T")) {
+          var rpt = view.querySelector('[data-card="0"]');
+          if (rpt) { e.preventDefault(); rpt.click(); }
+        }
+      }
     });
   }
 

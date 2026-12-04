@@ -5,31 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ruhsal Gelişim Atlası</title>
 <link rel="canonical" href="https://miracbarisusta.com/ruhsal-gelisim-atlasi/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff" id="metaThemeColor">
+<meta name="description" content="Psikiyatri ve çocuk psikiyatrisi için 42 gelişim kuramının yaş dönemlerine göre karşılaştırması: etkileşimli CDC 2022 basamakları, Gray's Anatomy beyin olgunlaşma eğrileri, psikopatoloji penceresi, vaka modu, ders ve sunum modu, 132 doğrulanmış çalışma.">
 <meta property="og:title" content="Ruhsal Gelişim Atlası · 42 Gelişim Kuramı ve Nörobiyoloji">
-<meta property="og:description" content="42 gelişim kuramını aynı yaş ekseninde karşılaştıran, CDC basamakları, Gray's Anatomy beyin haritası, vaka modu ve 109 doğrulanmış çalışma içeren etkileşimli eğitim kaynağı.">
+<meta property="og:description" content="42 gelişim kuramını aynı yaş ekseninde karşılaştıran, etkileşimli CDC basamakları, Gray's Anatomy beyin haritası, vaka modu ve doğrulanmış çalışmalar içeren eğitim kaynağı.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://miracbarisusta.com/ruhsal-gelisim-atlasi/">
 <meta property="og:image" content="https://miracbarisusta.com/ruhsal-gelisim-atlasi/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#ffffff">
-<meta name="description" content="Psikiyatri ve çocuk psikiyatrisi için gelişim kuramlarının yaş dönemlerine göre karşılaştırması: CDC basamakları, Gray's Anatomy çizimleri üzerinde beyin gelişimi, psikopatoloji penceresi, vaka modu, ders ve sunum modu, doğrulanmış kaynaklarla deneyler.">
-<link rel="canonical" href="https://miracbarisusta.com/ruhsal-gelisim-atlasi/">
-<meta property="og:title" content="Ruhsal Gelişim Atlası">
-<meta property="og:description" content="42 gelişim kuramı aynı yaş ekseninde: CDC gelişim basamakları, beyin gelişimi, psikopatoloji penceresi, eğitim vakaları, kendini sınama ve ders modu.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://miracbarisusta.com/ruhsal-gelisim-atlasi/">
-<meta property="og:image" content="https://miracbarisusta.com/assets/og/rehberler.jpg">
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,500;1,8..60,600&display=swap">
 <link rel="icon" href="assets/img/brand/favicon.svg" type="image/svg+xml">
-<script src="assets/prefs.js"></script>
-<link rel="stylesheet" href="assets/style.css">
+<script src="assets/prefs.js?v=2026-r2"></script>
+<link rel="stylesheet" href="assets/style.css?v=2026-r2">
 </head>
 <body>
 <button type="button" class="skip" id="skipMain">İçeriğe geç</button>
@@ -57,7 +50,8 @@
       <a href="#kaynakca" class="tab" role="tab" data-view="kaynakca">Kaynakça</a>
     </div>
     <div class="tools">
-      <button type="button" class="tool-btn" id="searchOpen" aria-label="Atlasta ara" title="Atlasta ara (kısayol: / tuşu)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span>Ara</span></button>
+      <button type="button" class="tool-btn" id="searchOpen" aria-label="Atlasta ara" title="Atlasta ara (kısayol: / veya Ctrl+K)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span>Ara</span></button>
+      <button type="button" class="tool-btn theme-btn" id="themeBtn" aria-label="Okuma temasını değiştir" title="Okuma teması: Açık → Sepya → Karanlık"><span class="th-ico" id="themeIco" aria-hidden="true">☀</span><span id="themeLbl">Açık</span></button>
       <div class="fs-ctl" role="group" aria-label="Yazı boyutu">
         <button type="button" data-fs-step="-1" aria-label="Yazıyı küçült" title="Yazıyı küçült">A<small>−</small></button>
         <button type="button" data-fs-step="1" aria-label="Yazıyı büyüt" title="Yazıyı büyüt">A<small>+</small></button>
@@ -67,6 +61,7 @@
     </div></div>
     <div class="families" id="familyFilter" aria-label="Kuram aileleri"></div>
   </div>
+  <div class="read-prog" id="readProg" aria-hidden="true"><i></i></div>
 </nav>
 
 <main class="wrap">
@@ -75,7 +70,12 @@
   </section>
 
   <section id="view-yas" class="view" aria-label="Yaş görünümü">
-    <div class="agestrip" id="ageStrip" role="listbox" aria-label="Yaş dönemleri"></div>
+    <div class="agestrip-shell">
+      <button type="button" class="strip-arrow" id="ageStripPrev" aria-label="Önceki yaş dönemlerine kaydır" title="Sola kaydır">‹</button>
+      <div class="agestrip" id="ageStrip" role="listbox" aria-label="Yaş dönemleri"></div>
+      <button type="button" class="strip-arrow" id="ageStripNext" aria-label="Sonraki yaş dönemlerine kaydır" title="Sağa kaydır">›</button>
+    </div>
+    <div id="exactAgeBar" class="exact-age-bar"></div>
     <div id="ageDetail"></div>
   </section>
 
@@ -103,6 +103,12 @@
 
   <section id="view-cizelge" class="view" aria-label="Karşılaştırmalı çizelge" hidden>
     <p class="hint">Her satır bir kuram, her çubuk bir basamak. Yaş ekseni bebeklikte genişletilmiştir: ilk yıllarda değişim çok hızlı olduğu için her sütun eşit genişlikte bir yaş dönemini temsil eder. Bir çubuğa tıklayınca kuramın ayrıntısı, bir sütun başlığına tıklayınca o yaşın ayrıntısı açılır. ◆ işareti az bilinen kuramları gösterir.</p>
+    <div class="chart-toolbar">
+      <label class="search"><span class="sr">Çizelgede kuram ya da evre ara</span>
+        <input id="chartSearch" type="search" placeholder="Çizelgede kuram, kuramcı veya evre süz… (ör. bağlanma, Piaget, kimlik)">
+      </label>
+      <span class="hint" id="chartCount" style="margin:0"></span>
+    </div>
     <div class="chart-scroll"><div id="chart" class="chart"></div></div>
   </section>
 
@@ -111,6 +117,11 @@
       <label class="search"><span class="sr">Deney ara</span>
         <input id="expSearch" type="search" placeholder="Deney, araştırmacı ya da bulgu ara">
       </label>
+      <select id="expSort" class="exp-sort" aria-label="Çalışmaları sırala">
+        <option value="year-asc">Kronolojik (eskiden yeniye)</option>
+        <option value="year-desc">En güncel önce (yeniden eskiye)</option>
+        <option value="status">Kanıt durumuna göre</option>
+      </select>
       <div class="seg" id="expStatus" role="group" aria-label="Kanıt durumu"></div>
     </div>
     <div class="legend" id="statusLegend"></div>
@@ -151,10 +162,15 @@
       <input id="searchInput" type="search" placeholder="Kuram, evre, kavram, çalışma, vaka ya da kısaltma" autocomplete="off" spellcheck="false">
       <button type="button" class="btn ghost" id="searchClose">Kapat</button>
     </div>
+    <div id="searchCats" class="sb-cats" role="group" aria-label="Sonuç türü"></div>
     <div id="searchResults" class="sb-results" role="listbox" aria-label="Arama sonuçları"></div>
-    <p class="sb-hint">Yukarı ve aşağı oklarla gezinin, Enter ile açın, Esc ile kapatın.</p>
+    <p class="sb-hint">Yukarı ve aşağı oklarla gezinin, Enter ile açın, Esc ile kapatın. Kısayol: / veya Ctrl+K.</p>
   </div>
 </div>
+
+<div id="cmpTray" class="cmp-tray" hidden aria-live="polite"></div>
+<button type="button" class="top-btn" id="topBtn" hidden aria-label="Sayfa başına dön" title="Yukarı çık">↑</button>
+<div id="toastRegion" class="toast-region" aria-live="polite"></div>
 
 <div id="deck" class="deck" role="dialog" aria-modal="true" aria-label="Sunum" tabindex="-1" hidden>
   <div class="deck-bar">
@@ -211,16 +227,16 @@
 <script src="data/ek-vakalar.js"></script>
 <script src="data/ek-profil.js"></script>
 <script src="data/ek-kisaltmalar.js"></script>
-<script src="assets/util.js"></script>
-<script src="assets/view-brain.js"></script>
-<script src="assets/view-compare.js"></script>
-<script src="assets/view-refs.js"></script>
-<script src="assets/view-cover.js"></script>
-<script src="assets/view-case.js"></script>
-<script src="assets/view-deck.js"></script>
-<script src="assets/view-study.js"></script>
-<script src="assets/view-exam.js"></script>
-<script src="assets/app.js"></script>
-<script src="assets/view-tools.js"></script>
+<script src="assets/util.js?v=2026-r2"></script>
+<script src="assets/view-brain.js?v=2026-r2"></script>
+<script src="assets/view-compare.js?v=2026-r2"></script>
+<script src="assets/view-refs.js?v=2026-r2"></script>
+<script src="assets/view-cover.js?v=2026-r2"></script>
+<script src="assets/view-case.js?v=2026-r2"></script>
+<script src="assets/view-deck.js?v=2026-r2"></script>
+<script src="assets/view-study.js?v=2026-r2"></script>
+<script src="assets/view-exam.js?v=2026-r2"></script>
+<script src="assets/view-tools.js?v=2026-r2"></script>
+<script src="assets/app.js?v=2026-r2"></script>
 </body>
 </html>

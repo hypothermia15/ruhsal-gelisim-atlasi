@@ -1,4 +1,5 @@
-/* Beyin gelişimi haritası: Gray's Anatomy (1918) çizimleri üzerinde renklenen bölgeler, yaş kaydırıcısı, bölge ayrıntısı. */
+/* Beyin gelişimi haritası: Gray's Anatomy (1918) çizimleri üzerinde renklenen bölgeler, yaş kaydırıcısı,
+   bölge ayrıntısı ve çoklu bölge olgunlaşma eğrisi karşılaştırıcısı (2026-r2). */
 (function () {
   "use strict";
   var A = window.ATLAS, U = A.U, esc = U.esc, B = A.brain;
@@ -6,6 +7,15 @@
   B.regions.forEach(function (r) { rById[r.id] = r; });
   var OUTSIDE = { cerebellum: true, brainstem: true };
   var uid = 0;
+
+  var CMP_COLORS = ["var(--f-neu)", "var(--f-gps)", "var(--f-bag)", "var(--f-psa)"];
+  var CMP_PRESETS = [
+    { id: "dual", label: "Ergenlik makası (dlPFC · Amigdala · Striatum)", ids: ["dlpfc", "amygdala", "striatum"], note: "Casey ve Steinberg'in çift-sistem modeli: ödül/duygu devreleri (amigdala ve ventral striatum) ergenlikte hızla yükselirken yürütücü denetim (dlPFC) 20'li yaşların ortasına dek olgunlaşmayı sürdürür." },
+    { id: "b2f", label: "Arkadan öne olgunlaşma (Görsel · Motor · dlPFC)", ids: ["occipital", "motor", "dlpfc"], note: "Gogtay ve ark. (2004): birincil duyusal ve motor korteks erken olgunlaşırken üst düzey assosiasyon ve prefrontal alanlar en geç olgunlaşır." },
+    { id: "soc", label: "Sosyal biliş & zihinselleştirme (TPJ · mPFC · Amigdala)", ids: ["tpj", "mpfc", "amygdala"], note: "Zihin kuramı (TPJ) ve öz-referanslı sosyal değerlendirme (mPFC) ağı çocukluktan genç yetişkinliğe kademeli incelir." },
+    { id: "lang", label: "Dil & bellek devresi (İşitsel · Broca · Hipokampus)", ids: ["auditory", "broca", "hippocampus"], note: "Birincil işitsel korteks bebeklikte hızla öne geçerken konuşma üretimi (Broca) ve bağlamsal bellek (hipokampus) erken çocuklukta sıçrar." }
+  ];
+  var cmpIds = ["dlpfc", "amygdala", "striatum"];
 
   function fillFor(m) { return "color-mix(in oklab, var(--ramp-hi) " + Math.round(4 + 86 * m) + "%, var(--ramp-lo))"; }
   function centroid(sh) {
@@ -28,7 +38,6 @@
     if (sh.ellipse) return '<ellipse cx="' + sh.ellipse[0] + '" cy="' + sh.ellipse[1] + '" rx="' + sh.ellipse[2] + '" ry="' + sh.ellipse[3] + '"' + attrs + "/>";
     return '<path d="' + sh.path + '"' + attrs + "/>";
   }
-  /* Gravür çizimi: renkli bölgeler altta, çizim "multiply" ile üstte; çizimde olmayan yapılar maskeyle dışarıda çizilir */
   function svg(v, age, opts) {
     var id = "bp" + (++uid), P = B.plates[v];
     var outside = "", cortex = "", deep = "", label = "";
@@ -81,6 +90,72 @@
       '<line x1="' + cx + '" x2="' + cx + '" y1="4" y2="' + (H - 6) + '" class="sp-now"/><circle cx="' + cx + '" cy="' + cy + '" r="4.5" class="sp-dot"/></svg>';
   }
 
+  /* Çoklu bölge olgunlaşma eğrisi SVG */
+  function multiCurveSvg(ids, age) {
+    var W = 760, H = 190, L = 34, R = 14, T = 14, BT = 26;
+    var plotW = W - L - R, plotH = H - T - BT;
+    var hGrid = [0, 0.25, 0.5, 0.75, 1].map(function (v) {
+      var y = T + (1 - v) * plotH;
+      return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="bc-grid"/>' +
+        '<text x="' + (L - 6) + '" y="' + (y + 3.5).toFixed(1) + '" class="bc-y">' + Math.round(v * 100) + '</text>';
+    }).join("");
+    var xTicks = [[0, "Doğum"], [1, "1 y"], [3, "3 y"], [6, "6 y"], [12, "12 y"], [15, "15 y"], [18, "18 y"], [25, "25 y"], [40, "40 y"], [65, "65+"]].map(function (tk) {
+      var x = L + U.xPos(tk[0]) * plotW;
+      return '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + T + '" y2="' + (T + plotH) + '" class="bc-grid" opacity="0.5"/>' +
+        '<text x="' + x.toFixed(1) + '" y="' + (H - 6) + '" class="bc-axis">' + tk[1] + '</text>';
+    }).join("");
+    var curves = ids.map(function (rid, idx) {
+      var reg = rById[rid];
+      if (!reg) return "";
+      var col = CMP_COLORS[idx % CMP_COLORS.length];
+      var pts = [];
+      for (var i = 0; i <= 140; i++) {
+        var frac = i / 140, a = U.ageAt(frac);
+        var px = L + frac * plotW, py = T + (1 - U.maturity(reg, a)) * plotH;
+        pts.push(px.toFixed(1) + "," + py.toFixed(1));
+      }
+      var curX = L + U.xPos(age) * plotW;
+      var curVal = U.maturity(reg, age);
+      var curY = T + (1 - curVal) * plotH;
+      return '<polyline points="' + pts.join(" ") + '" fill="none" stroke="' + col + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<circle cx="' + curX.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="5" fill="' + col + '" stroke="var(--surface)" stroke-width="2"><title>' + esc(reg.name) + ": %" + Math.round(curVal * 100) + '</title></circle>';
+    }).join("");
+    var nowX = L + U.xPos(age) * plotW;
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" class="brain-cmp-svg" role="img" aria-label="Çoklu beyin bölgesi olgunlaşma eğrisi">' +
+      hGrid + xTicks +
+      '<line x1="' + nowX.toFixed(1) + '" x2="' + nowX.toFixed(1) + '" y1="' + T + '" y2="' + (T + plotH) + '" class="bc-now"/>' +
+      curves + '</svg>';
+  }
+
+  function renderBrainCompare(age) {
+    var box = U.$("brainCmpPanel");
+    if (!box) return;
+    var activePreset = CMP_PRESETS.filter(function (p) {
+      return p.ids.length === cmpIds.length && p.ids.every(function (id, i) { return cmpIds[i] === id; });
+    })[0];
+    var selId = A.state.brainRegion;
+    var selInCmp = cmpIds.indexOf(selId) > -1;
+    var selReg = rById[selId];
+    box.innerHTML =
+      '<div class="brain-cmp-head">' +
+      '<div><div class="panel-title">Bölge Olgunlaşma Eğrilerini Karşılaştır (Gebelik → 65+ yaş)</div>' +
+      '<p class="src-note" style="margin:0">' + esc(activePreset ? activePreset.note : "Yukarıdaki beyin çizimlerinden herhangi bir bölgeyi seçip bu grafiğe ekleyerek eş zamanlı olgunlaşma farklarını izleyin.") + '</p></div>' +
+      '<button type="button" class="btn ' + (selInCmp ? "ghost" : "") + ' btn-xs" id="brainCmpToggleSel">' +
+      (selInCmp ? "✓ " + esc(selReg ? selReg.short : "") + " grafikte" : "+ " + esc(selReg ? selReg.short : "Seçili bölge") + " ekle") + '</button></div>' +
+      '<div class="brain-cmp-presets">' + CMP_PRESETS.map(function (p) {
+        return '<button type="button" class="btn ghost btn-xs' + (activePreset === p ? " on" : "") + '" data-bpreset="' + p.id + '">' + esc(p.label) + '</button>';
+      }).join("") + '</div>' +
+      multiCurveSvg(cmpIds, age) +
+      '<div class="brain-cmp-legend">' + cmpIds.map(function (rid, idx) {
+        var reg = rById[rid];
+        if (!reg) return "";
+        var col = CMP_COLORS[idx % CMP_COLORS.length];
+        var pct = Math.round(U.maturity(reg, age) * 100);
+        return '<span class="bc-leg"><i style="background:' + col + '"></i><button type="button" class="linkish" data-region="' + rid + '" style="text-decoration:none;color:var(--ink)"><b>' + esc(reg.short || reg.name) + '</b>: %' + pct + '</button>' +
+          (cmpIds.length > 1 ? '<button type="button" data-bc-rm="' + rid + '" aria-label="Grafikten çıkar">×</button>' : '') + '</span>';
+      }).join("") + '</div>';
+  }
+
   function sliderVal() { return Math.round(U.xPos(A.state.brainAge) * 1000); }
   function render() {
     var st = A.state;
@@ -91,6 +166,7 @@
       '<div class="brain-ticks">' + A.ages.map(function (a) { return '<button type="button" data-bage="' + a.id + '" style="left:' + (U.xPos(a.from) * 100) + '%">' + esc(a.range.split(" ")[0].replace("Gebelik", "G")) + "</button>"; }).join("") + "</div></div>" +
       '<output id="brainAgeOut" for="brainAge"></output></div>' +
       '<div class="brain-grid"><div class="brain-figs" id="brainFigs"></div><aside class="panel region-panel" id="regionPanel"></aside></div>' +
+      '<section class="panel brain-cmp-panel" id="brainCmpPanel"></section>' +
       '<div class="brain-bottom"><section class="panel" id="brainNow"></section><section class="panel neuro" id="brainBand"></section></div>' +
       '<p class="src-note">' + esc(B.note) + " " + esc(B.credit) + "</p>";
     update();
@@ -117,6 +193,7 @@
       '<div class="panel-title">İlgili kuramlar</div><div class="rel">' + r.theories.map(function (id) { return A.theoryChip(id); }).join("") + "</div>" +
       '<div class="panel-title">Klinik bağlantı</div><p class="rp-clin">' + esc(r.clinic) + "</p>" +
       '<div class="panel-title">İlgili çalışmalar</div>' + A.expMini(r.exps);
+    renderBrainCompare(age);
     var rates = B.regions.map(function (x) {
       var sl = U.maturitySlope(x, age);
       return { r: x, rate: Math.abs(sl), dir: sl };
@@ -164,6 +241,24 @@
   view.addEventListener("click", function (e) {
     var t;
     if ((t = e.target.closest("#brainPlay"))) { if (playing) stop(); else play(); }
+    else if ((t = e.target.closest("[data-bpreset]"))) {
+      var p = CMP_PRESETS.filter(function (x) { return x.id === t.dataset.bpreset; })[0];
+      if (p) { cmpIds = p.ids.slice(); renderBrainCompare(A.state.brainAge); }
+    }
+    else if ((t = e.target.closest("#brainCmpToggleSel"))) {
+      var rid = A.state.brainRegion;
+      var ix = cmpIds.indexOf(rid);
+      if (ix > -1) { if (cmpIds.length > 1) cmpIds.splice(ix, 1); }
+      else {
+        if (cmpIds.length >= 4) cmpIds.shift();
+        cmpIds.push(rid);
+      }
+      renderBrainCompare(A.state.brainAge);
+    }
+    else if ((t = e.target.closest("[data-bc-rm]"))) {
+      var rx = cmpIds.indexOf(t.dataset.bcRm);
+      if (rx > -1 && cmpIds.length > 1) { cmpIds.splice(rx, 1); renderBrainCompare(A.state.brainAge); }
+    }
     else if ((t = e.target.closest("[data-bage]"))) { stop(); var b = A.ages.find(function (a) { return a.id === t.dataset.bage; }); A.state.brainAge = U.bandAge(b); A.save(); update(); }
     else if ((t = e.target.closest("[data-region]"))) pick(t.dataset.region);
     else if ((t = e.target.closest("[data-goage]"))) { stop(); A.nav.age(t.dataset.goage); }

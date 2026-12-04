@@ -128,12 +128,15 @@
     if (A.seen) A.seen("case", c.id);
     var stepsDone = n > c.steps.length;
     var draft = S.draft[c.id] || "";
+    var savedBm = A.bookmarks && A.bookmarks.has("case:" + c.id);
     var head = '<header class="cf-head"><div class="cf-kicker"><span>Vaka ' + U.roman(i + 1) + "</span><span>" + esc(c.ageLabel) + "</span>" +
       (b ? '<button type="button" class="linkish" data-goage="' + b.id + '">' + esc(b.name) + " · " + esc(b.range) + " →</button>" : "") + "</div>" +
       "<h2>" + esc(c.title) + '</h2><p class="cf-ask">' + esc(c.ask) + "</p>" +
       '<div class="tags">' + c.tags.map(function (t) { return '<span class="tag">' + esc(t) + "</span>"; }).join("") + '<span class="tag rare">Eğitim amaçlı kurgusal vaka</span>' + (c.ek ? U.ekPill(c) : "") + "</div>" +
       '<div class="cf-actions"><div class="seg" role="group" aria-label="Okuma kipi"><button type="button" data-mode="adim" aria-pressed="' + (S.mode === "adim") + '">Adım adım</button><button type="button" data-mode="tam" aria-pressed="' + (S.mode === "tam") + '">Tümünü göster</button></div>' +
       '<button type="button" class="btn" id="caseSun">▶ Vakayı sun</button>' +
+      '<button type="button" class="btn ghost bm-btn' + (savedBm ? " saved" : "") + '" data-bm-case="' + c.id + '">' + (savedBm ? "★ Kaydedildi" : "☆ Kaydet") + '</button>' +
+      (stepsDone ? '<button type="button" class="btn ghost" id="caseCopy">Özeti Kopyala</button>' : "") +
       (S.mode === "adim" && n > 1 ? '<button type="button" class="btn ghost" id="caseReset">Baştan başla</button>' : "") + "</div></header>";
     var body = stepsHtml(c, Math.min(n, c.steps.length));
     if (!stepsDone) {
@@ -145,6 +148,7 @@
     var navHtml = an ? '<nav class="td-nav" aria-label="Bu vakada"><span>Çözümleme</span>' + an.nav.map(function (x) { return '<button type="button" data-jump="cs-' + x[0] + '">' + esc(x[1]) + "</button>"; }).join("") + "</nav>" : "";
     wrap.innerHTML = strip() + '<article class="case-file">' + head + body + navHtml + (an ? an.html : "") +
       '<p class="cf-foot">Vakalar eğitim amacıyla kurgulanmıştır; gerçek kişilerle ilgisi yoktur. Tanı ölçütleri için DSM-5-TR ve DC:0-5 el kitaplarının kendisine başvurulmalıdır. Bu kaynak klinik değerlendirmenin yerini tutmaz.</p></article>';
+    if (an && A.bindScrollSpy) A.bindScrollSpy(wrap);
   }
 
   function go(id) { if (!byId[id]) return; S.id = id; save(); if (location.hash !== "#vaka") location.hash = "vaka"; else { render(); window.scrollTo(0, 0); } }
@@ -161,7 +165,20 @@
       }
       else if ((t = e.target.closest("#caseReset"))) { S.open[c.id] = 1; save(); render(); }
       else if ((t = e.target.closest("#caseSun"))) A.deck.open({ type: "case", id: c.id });
-      else if ((t = e.target.closest("[data-jump]"))) { var el = document.getElementById(t.dataset.jump); if (el) el.scrollIntoView({ block: "start" }); }
+      else if ((t = e.target.closest("[data-bm-case]"))) {
+        if (A.bookmarks && c) {
+          var on = A.bookmarks.toggle("case:" + c.id, "Vaka", c.title, c.ageLabel);
+          t.classList.toggle("saved", on);
+          t.textContent = on ? "★ Kaydedildi" : "☆ Kaydet";
+        }
+      }
+      else if ((t = e.target.closest("#caseCopy"))) {
+        if (c && A.copyText) {
+          var txt = c.title + " (" + c.ageLabel + ")\n" + c.ask + "\n\nBütünleştirici Formülasyon:\n" + c.synth + "\n\nKlinik İnciler:\n" + c.pearls.map(function (p) { return "• " + p; }).join("\n");
+          A.copyText(txt, "Vaka formülasyonu ve klinik inciler kopyalandı.");
+        }
+      }
+      else if ((t = e.target.closest("[data-jump]"))) { var el = document.getElementById(t.dataset.jump); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }
       else if ((t = e.target.closest("[data-goage]"))) A.nav.age(t.dataset.goage);
       else if ((t = e.target.closest("[data-theory]"))) A.nav.theory(t.dataset.theory, t.dataset.stage != null ? +t.dataset.stage : null);
       else if ((t = e.target.closest("[data-brain]"))) A.nav.brain(+t.dataset.brain, t.dataset.region || null);
