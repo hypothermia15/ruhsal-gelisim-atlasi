@@ -93,19 +93,76 @@
     }).join("") + "</ol>";
   }
 
+  function portraitGallery() {
+    var P = A.portraits;
+    if (!P || !P.people || !P.theories) return { count: 0, html: "" };
+    var seen = {}, list = [];
+    A.theories.forEach(function (t) {
+      var fam = U.famById[t.fam];
+      (P.theories[t.id] || []).forEach(function (pk) {
+        var p = P.people[pk];
+        if (!p || !p.img || seen[pk]) return;
+        seen[pk] = true;
+        list.push({ key: pk, p: p, tid: t.id, tname: t.name, color: fam ? fam.color : "var(--accent)" });
+      });
+    });
+    if (!list.length) return { count: 0, html: "" };
+    var html = '<section class="cover-por-sec" aria-label="Açık lisanslı kuramcı portreleri">' +
+      '<div class="section-h"><h3>Kuramcı Portreleri <span class="por-count-badge">' + list.length + ' açık lisanslı portre</span></h3>' +
+      '<span>Kuram ayrıntısını açmak için portreye tıklayın · Wikimedia Commons</span></div>' +
+      '<div class="cover-por-grid">' + list.map(function (it) {
+        return '<button type="button" class="cover-por-card" data-cover-theory="' + esc(it.tid) + '" style="--c:' + it.color + '" title="' + esc(it.p.name + " — " + it.tname) + '">' +
+          '<span class="cover-por-thumb"><img src="' + esc(it.p.img) + '" alt="' + esc(it.p.name) + '" loading="lazy" width="' + (it.p.w || 320) + '" height="' + (it.p.h || 400) + '"></span>' +
+          '<span class="cover-por-meta"><b>' + esc(it.p.name) + '</b>' + (it.p.life ? '<small>' + esc(it.p.life) + '</small>' : '') + '</span></button>';
+      }).join("") + '</div></section>';
+    return { count: list.length, html: html };
+  }
+
   function render() {
     var rare = A.theories.filter(function (t) { return t.rare; }).length;
     var cdcN = (A.cdc || []).reduce(function (n, c) { return n + c.sosyal.length + c.dil.length + c.bilis.length + c.motor.length; }, 0);
     var rct = A.experiments.filter(function (e) { return e.kind === "mudahale"; }).length;
+    var por = portraitGallery();
+    var heroStops = [
+      ["a2", "Bebeklik"],
+      ["a5", "Oyun"],
+      ["a6", "Okul"],
+      ["a9", "Ergenlik"],
+      ["a12", "Yetişkinlik"]
+    ];
     U.$("coverWrap").innerHTML =
       '<div class="cover-plate">' +
       '<div class="cover-top"><span>Gelişim kaynağı</span><span>Psikiyatri ve çocuk psikiyatrisi için</span><span>2026</span></div>' +
-      '<h1 class="cover-title"><span class="brand" role="img" aria-label="Ruhsal Gelişim Atlası"><span class="brand-mark"><img class="logo-light" src="assets/img/brand/amblem.svg" alt="" width="64" height="64" decoding="async"></span><span class="brand-words"><span class="brand-kicker">Ruhsal Gelişim</span><span class="brand-name">Atlası</span></span></span></h1>' +
-      '<p class="cover-sub">Doğum öncesinden yaşlılığa: ' + A.theories.length + " kuram, " + U.NB + " yaş dönemi, beynin olgunlaşması ve kanıt</p>" +
-      '<p class="cover-byline">Uyarlayan: <b>Dr. Miraç Barış Usta</b></p>' +
-      '<figure class="cover-fig"><div class="stream-wrap" id="streamWrap">' + streamSvg() + '<div class="sweep" aria-hidden="true"></div><div class="guide" id="streamGuide" hidden><span></span></div></div>' +
-      "<figcaption>Her şerit bir kuram ailesidir; kalınlığı, o yaşta kaç kuramın bir evre tanımladığını gösterir. Üstteki ince çizgi ortalama kortikal olgunlaşmadır. Bir şeridin üzerine gelin ya da bir yaşı açmak için grafiğe dokunun.</figcaption></figure>" +
-      '<div class="cover-actions"><a class="btn" href="#yas">Yaşa göre keşfet</a><a class="btn ghost" href="#kuram">Kuramları incele</a><a class="btn ghost" href="#beyin">Beyin haritası</a><a class="btn ghost" href="#vaka">Vaka modu</a><a class="btn ghost" href="#ders">Ders ve sunum</a></div>' +
+      '<div class="cover-hero">' +
+        '<div class="cover-hero-copy">' +
+          '<h1 class="cover-title"><span class="brand" role="img" aria-label="Ruhsal Gelişim Atlası"><span class="brand-mark"><img class="logo-light" src="assets/img/brand/amblem.svg" alt="" width="64" height="64" decoding="async"></span><span class="brand-words"><span class="brand-kicker">Ruhsal Gelişim</span><span class="brand-name">Atlası</span></span></span></h1>' +
+          '<p class="cover-sub">Doğum öncesinden yaşlılığa: ' + A.theories.length + " kuram, " + U.NB + " yaş dönemi, " + por.count + " kuramcı portresi, beynin olgunlaşması ve klinik kanıt</p>" +
+          '<p class="cover-byline">Özgün eser: <b>Dr. Mehmet Tekden</b> · Uyarlayan: <b>Doç. Dr. Miraç Barış Usta</b></p>' +
+          '<div class="cover-pills" aria-label="Atlas özeti">' +
+            '<span><b>' + A.theories.length + '</b> kuram</span>' +
+            '<span><b>' + cdcN + '</b> CDC basamağı</span>' +
+            '<span><b>' + por.count + '</b> portre</span>' +
+            '<span><b>' + (A.cases || []).length + '</b> vaka</span>' +
+          '</div>' +
+          '<div class="cover-actions"><a class="btn" href="#yas">Yaşa göre keşfet</a><a class="btn ghost" href="#kuram">Kuramları incele</a><a class="btn ghost" href="#beyin">Beyin haritası</a><a class="btn ghost" href="#vaka">Vaka modu</a><a class="btn ghost" href="#ders">Ders ve sunum</a></div>' +
+        '</div>' +
+        '<figure class="cover-hero-media">' +
+          '<div class="cover-hero-canvas">' +
+            '<img src="assets/img/cover-hero.jpg?v=2026-r4" alt="Doğum öncesinden yaşlılığa ruhsal ve nörogelişimsel yaşam boyu gelişim panoraması" width="1600" height="900" decoding="async" fetchpriority="high">' +
+            '<div class="cover-hero-stops" role="group" aria-label="Yaşam evresine doğrudan git">' +
+              heroStops.map(function (st) {
+                return '<button type="button" class="hero-stop" data-cover-band="' + st[0] + '">' + esc(st[1]) + '</button>';
+              }).join("") +
+            '</div>' +
+          '</div>' +
+          '<figcaption>Yaşam boyu gelişim yayı — gebelikten yaşlılığa bağlanma, oyun, yetkinlik, kimlik ve bilgelik sürekliliği.</figcaption>' +
+        '</figure>' +
+      '</div>' +
+      '<div class="cover-stream-sec">' +
+        '<div class="cover-stream-head"><span>Kuram ailelerinin yaşam boyu akışı</span><small>Bir şeridin üzerine gelin ya da bir yaşı açmak için grafiğe dokunun</small></div>' +
+        '<figure class="cover-fig"><div class="stream-wrap" id="streamWrap">' + streamSvg() + '<div class="sweep" aria-hidden="true"></div><div class="guide" id="streamGuide" hidden><span></span></div></div>' +
+        "<figcaption>Her şerit bir kuram ailesidir; kalınlığı, o yaşta kaç kuramın bir evre tanımladığını gösterir. Üstteki ince çizgi ortalama kortikal olgunlaşmadır.</figcaption></figure>" +
+      '</div>' +
       "</div>" +
       '<section class="epoch-sec" aria-label="Yaşam boyu gelişim dönemleri">' +
       '<div class="section-h"><h3>Yaşam Boyu Beş Gelişim Evresi</h3><span>Dönem ayrıntısını ve CDC/beyin haritasını açmak için karta tıklayın</span></div>' +
@@ -114,12 +171,13 @@
           '<div class="epoch-media"><img src="' + esc(ep.img) + '" alt="' + esc(ep.alt) + '" loading="lazy" width="960" height="540"><span class="epoch-range">' + esc(ep.range) + '</span></div>' +
           '<div class="epoch-body"><h4>' + esc(ep.title) + '</h4><p>' + esc(ep.subtitle) + '</p></div></button>';
       }).join("") + '</div></section>' +
+      por.html +
       '<div class="cover-cols"><section><h2>İçindekiler</h2>' + contents() + "</section>" +
-      '<section><h2>Bu atlasta</h2><dl class="cover-stats"><dt>' + A.theories.length + "</dt><dd>kuram; " + rare + " tanesi ders kitaplarında az yer alır</dd><dt>" + cdcN + "</dt><dd>CDC 2022 gelişim basamağı (0-5 yaş, etkileşimli kontrol)</dd><dt>" + A.experiments.length + "</dt><dd>deney ve çalışma; " + rct + " müdahale denemesi</dd><dt>" + Object.keys(A.refs || {}).length + "</dt><dd>DOI ve PubMed ile doğrulanmış kaynak</dd><dt>" + A.brain.regions.length + "</dt><dd>beyin bölgesi, iki gravür çizimi ve karşılaştırmalı eğri üzerinde</dd></dl>" +
+      '<section><h2>Bu atlasta</h2><dl class="cover-stats"><dt>' + A.theories.length + "</dt><dd>kuram; " + rare + " tanesi ders kitaplarında az yer alır</dd><dt>" + por.count + "</dt><dd>açık lisanslı kuramcı portresi (Wikimedia Commons)</dd><dt>" + cdcN + "</dt><dd>CDC 2022 gelişim basamağı (0-5 yaş, etkileşimli kontrol)</dd><dt>" + A.experiments.length + "</dt><dd>deney ve çalışma; " + rct + " müdahale denemesi</dd><dt>" + Object.keys(A.refs || {}).length + "</dt><dd>DOI ve PubMed ile doğrulanmış kaynak</dd><dt>" + A.brain.regions.length + "</dt><dd>beyin bölgesi, iki gravür çizimi ve karşılaştırmalı eğri üzerinde</dd></dl>" +
       '<h3>Kuram aileleri <small style="font-weight:400;font-size:0.7em;color:var(--muted)">(açmak için tıklayın)</small></h3><ul class="fam-legend">' + A.families.map(function (f) {
         return '<li style="--c:' + f.color + '" data-cover-fam="' + f.id + '" role="button" tabindex="0">' + U.famIcon(f.id) + "<span>" + esc(f.name) + "</span></li>";
       }).join("") + "</ul></section></div>" +
-      '<p class="src-note cover-credit">' + esc(A.brain.credit) + " Kuramcı portreleri: Wikimedia Commons'tan kamu malı, CC0, CC BY ve CC BY-SA lisanslı fotoğraflar; atıfları kuram sayfalarında ve kaynakçada. Gelişim basamakları: " + esc(A.cdcMeta ? A.cdcMeta.citation : "") + "</p>";
+      '<p class="src-note cover-credit">' + esc(A.brain.credit) + " Kuramcı portreleri: Wikimedia Commons'tan kamu malı, CC0, CC BY ve CC BY-SA lisanslı fotoğraflar (" + por.count + " portre); atıfları kuram sayfalarında ve kaynakçada. Gelişim basamakları: " + esc(A.cdcMeta ? A.cdcMeta.citation : "") + "</p>";
   }
 
   function highlightFam(fid) {
@@ -149,6 +207,11 @@
     highlightFam(null);
   }, true);
   view.addEventListener("click", function (e) {
+    var thBtn = e.target.closest && e.target.closest("[data-cover-theory]");
+    if (thBtn) {
+      A.nav.theory(thBtn.dataset.coverTheory);
+      return;
+    }
     var epBtn = e.target.closest && e.target.closest("[data-cover-band]");
     if (epBtn) {
       A.nav.age(epBtn.dataset.coverBand);

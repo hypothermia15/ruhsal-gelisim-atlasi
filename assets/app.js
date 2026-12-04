@@ -369,6 +369,7 @@
 
   function renderAgeDetail() {
     var i = A.ages.findIndex(function (a) { return a.id === state.age; });
+    if (i < 0) { i = 0; state.age = A.ages[0].id; }
     var b = A.ages[i];
     if (A.seen) A.seen("age", b.id);
     var flags = b.flags && b.flags.length ? '<div class="flags"><div class="panel-title">Değerlendirme gerektiren durumlar</div><ul class="ticks">' + b.flags.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" +
