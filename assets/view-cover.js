@@ -132,7 +132,7 @@
     ];
     U.$("coverWrap").innerHTML =
       '<div class="cover-plate">' +
-      '<div class="cover-top"><span>Gelişim kaynağı</span><span>Psikiyatri ve çocuk psikiyatrisi için</span><span>2026</span></div>' +
+      '<div class="cover-top"><a class="mast-back" href="https://miracbarisusta.com/rehberler/">← Rehberler</a><span>Psikiyatri ve çocuk psikiyatrisi için gelişim kaynağı</span><span>2026</span></div>' +
       '<div class="cover-hero">' +
         '<div class="cover-hero-copy">' +
           '<h1 class="cover-title"><span class="brand" role="img" aria-label="Ruhsal Gelişim Atlası"><span class="brand-mark"><img class="logo-light" src="assets/img/brand/amblem.svg" alt="" width="64" height="64" decoding="async"></span><span class="brand-words"><span class="brand-kicker">Ruhsal Gelişim</span><span class="brand-name">Atlası</span></span></span></h1>' +

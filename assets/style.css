@@ -3105,3 +3105,16 @@ html[data-theme="dark"] .acad-plate-media img {
     gap: 12px;
   }
 }
+.mast-back {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.mast-back:hover {
+  text-decoration: underline;
+}
+@media print {
+  .tabbar, .skip, .tools, .families, .strip-arrow, button { display: none !important; }
+  body, html { background: #ffffff !important; color: #111111 !important; }
+  .panel, .acad-plate, .card { break-inside: avoid; box-shadow: none !important; border-color: #bbb !important; }
+}
