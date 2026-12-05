@@ -1,0 +1,25 @@
+{
+  "name": "Ruhsal Gelişim Atlası · 42 Gelişim Kuramı ve Nörobiyoloji",
+  "short_name": "Gelişim Atlası",
+  "description": "42 gelişim kuramını aynı yaş ekseninde karşılaştıran, etkileşimli CDC 2022 basamakları, Gray's Anatomy beyin haritası ve 132 doğrulanmış çalışma içeren eğitim kaynağı.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f5e6e",
+  "icons": [
+    {
+      "src": "assets/img/brand/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/brand/amblem.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
