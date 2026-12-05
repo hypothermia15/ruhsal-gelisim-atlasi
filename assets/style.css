@@ -2897,4 +2897,171 @@ button, a, select, input, textarea, summary {
   .mobile-scroll-hint {
     display: none !important;
   }
+  .plates-sec, .acad-plate {
+    break-inside: avoid;
+  }
+}
+
+/* ==========================================================================
+   2026-r6: Akademik Bilimsel Levhalar (Klasik Gravür-Suluboya Plates)
+   ========================================================================== */
+.plates-sec {
+  margin: 22px 0 4px;
+  display: grid;
+  gap: 12px;
+}
+.plates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.plate-card {
+  appearance: none;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 0;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.plate-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-lg, var(--shadow));
+}
+.plate-card-media,
+.acad-plate-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--sunk);
+  border-bottom: 1px solid var(--line);
+}
+.plate-card-media img,
+.acad-plate-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.28s ease, filter 0.2s ease;
+}
+.plate-card:hover .plate-card-media img {
+  transform: scale(1.025);
+}
+html[data-theme="sepia"] .plate-card-media img,
+html[data-theme="sepia"] .acad-plate-media img {
+  filter: sepia(0.12) contrast(1.03);
+}
+html[data-theme="dark"] .plate-card-media img,
+html[data-theme="dark"] .acad-plate-media img {
+  filter: brightness(0.88) contrast(1.06);
+}
+.acad-plate-num {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 32, 0.78);
+  color: #f4f7fa;
+  font: 600 calc(11.5px * var(--fs))/1.25 var(--mono);
+  letter-spacing: 0.04em;
+  backdrop-filter: blur(5px);
+}
+.plate-card-body {
+  padding: 13px 15px 14px;
+  display: grid;
+  gap: 5px;
+  align-content: start;
+}
+.acad-plate-kicker {
+  font: 600 calc(11.5px * var(--fs))/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+.plate-card-body h4,
+.acad-plate-body h4 {
+  margin: 0;
+  font: 600 calc(18px * var(--fs))/1.24 var(--display);
+  color: var(--ink);
+}
+.plate-card-body p,
+.acad-plate-body p {
+  margin: 0;
+  font-size: calc(14.5px * var(--fs));
+  line-height: 1.55;
+  color: var(--muted);
+}
+.plate-card-foot {
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+.plate-card-foot small,
+.acad-plate-ref {
+  font: 500 calc(12px * var(--fs))/1.35 var(--mono);
+  color: var(--muted);
+}
+
+/* İç sayfalarda yatay akademik levha çerçevesi */
+.acad-plate {
+  margin: 16px 0 18px;
+  display: grid;
+  grid-template-columns: minmax(250px, 370px) minmax(0, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.acad-plate .acad-plate-media {
+  border-bottom: 0;
+  border-right: 1px solid var(--line);
+  height: 100%;
+}
+.acad-plate-body {
+  padding: 14px 18px;
+  display: grid;
+  gap: 6px;
+  align-content: center;
+}
+.acad-plate-body p {
+  max-width: 64ch;
+}
+.acad-plate-ref {
+  margin-top: 2px;
+  display: block;
+}
+
+@media (max-width: 860px) {
+  .acad-plate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .acad-plate .acad-plate-media {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    height: auto;
+  }
+  .acad-plate-body {
+    padding: 13px 14px;
+  }
+}
+@media (max-width: 720px) {
+  .plates-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
 }

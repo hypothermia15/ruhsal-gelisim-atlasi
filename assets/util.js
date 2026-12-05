@@ -145,8 +145,85 @@
     return EPOCHS[0];
   }
 
+  /* 4 Akademik Bilimsel Levha (klasik gravür-suluboya özgün illüstrasyonlar, 2026-r6) */
+  var PLATES = [
+    {
+      id: "neuro",
+      num: "Levha I",
+      kicker: "Nörogelişimsel Mimari",
+      title: "Sinaptogenez, Budama ve Miyelinizasyon",
+      caption: "Yenidoğan seyrek piramidal dallanmasından erken çocukluktaki yoğun sinaps patlamasına (Huttenlocher, 1979) ve ergenlik–genç yetişkinlikte budanmış, miyelinli etkin kortikal ağlara (Gogtay ve ark., 2004) uzanan hücresel dönüşüm.",
+      ref: "Cajal geleneği · Huttenlocher (1979) · Gogtay ve ark. (2004)",
+      img: "assets/img/plates/plate-neuroplasticity.jpg?v=2026-r6",
+      alt: "Yenidoğandan yetişkinliğe kortikal piramidal nöronlarda sinaptogenez, dendritik budama ve miyelinizasyonu gösteren klasik mürekkep-suluboya akademik levha",
+      fams: ["biy"],
+      actionLabel: "Beyin haritasında incele →",
+      go: { view: "beyin" }
+    },
+    {
+      id: "attachment",
+      num: "Levha II",
+      kicker: "Bağlanma ve İlişkisel Güvenlik",
+      title: "Güvenli Üs ve Keşif Döngüsü",
+      caption: "Bağlanma figürünün sunduğu güvenli üsten çevreye açılma, sosyal referanslama ile geri bakış ve duygusal düzenleme için güvenli limana dönüş döngüsü.",
+      ref: "Bowlby (1969) · Ainsworth (1978) · Fonagy & Target (1997)",
+      img: "assets/img/plates/plate-attachment-dyad.jpg?v=2026-r6",
+      alt: "Zeytin ağacı altında oturan bakımverenin güvenli üs oluşturduğu, küçük çocuğun bloklara doğru keşfe çıkıp geri baktığı bağlanma döngüsü levhası",
+      fams: ["bag", "psa", "pss"],
+      actionLabel: "Bağlanma kuramlarını aç →",
+      go: { view: "kuram", id: "bowlby" }
+    },
+    {
+      id: "cognition",
+      num: "Levha III",
+      kicker: "Bilişsel ve Sosyokültürel Gelişim",
+      title: "Yapı İskelesi ve Yakınsal Gelişim Alanı",
+      caption: "Çocuğun nesne korunumu ve uzamsal dengeyi etkin biçimde kurması (Piaget) ile rehberin kademeli yapı iskelesi desteğiyle (Vygotsky, YGA) soyut şemalara yükselmesi.",
+      ref: "Piaget (1952) · Vygotsky (1978) · Wood, Bruner & Ross (1976)",
+      img: "assets/img/plates/plate-cognitive-scaffolding.jpg?v=2026-r6",
+      alt: "Çocuğun ahşap kemer ve korunum kaplarıyla çalıştığı, rehber ellerin yapı iskelesini desteklediği bilişsel gelişim akademik levhası",
+      fams: ["bil", "ahl", "ymb"],
+      actionLabel: "Bilişsel kuramları aç →",
+      go: { view: "kuram", id: "piaget" }
+    },
+    {
+      id: "cascade",
+      num: "Levha IV",
+      kicker: "Gelişimsel Psikopatoloji ve Kanıt",
+      title: "Epigenetik Manzara ve Gelişimsel Çağlayan",
+      caption: "Waddington'ın epigenetik vadisi: duyarlı dönemler, koruyucu tamponlar ve dallanan gelişim yolları boyunca eşsonluluk (equifinality) ile çoksonluluk (multifinality) dinamikleri.",
+      ref: "Waddington (1957) · Cicchetti & Rogosch (1996) · Masten & Cicchetti (2010)",
+      img: "assets/img/plates/plate-developmental-cascade.jpg?v=2026-r6",
+      alt: "Waddington'ın epigenetik manzarasını ve dallanan gelişimsel yolları betimleyen klasik gravür-suluboya bilimsel levha",
+      fams: ["gps"],
+      actionLabel: "Deneyler ve kanıtı incele →",
+      go: { view: "deneyler" }
+    }
+  ];
+  function plateById(id) {
+    for (var i = 0; i < PLATES.length; i++) if (PLATES[i].id === id) return PLATES[i];
+    return PLATES[0];
+  }
+  function plateForFamily(famId) {
+    for (var i = 0; i < PLATES.length; i++) {
+      if (PLATES[i].fams.indexOf(famId) > -1) return PLATES[i];
+    }
+    return PLATES[1];
+  }
+  function renderPlateFigure(plate, compact) {
+    if (!plate) return "";
+    return '<figure class="acad-plate' + (compact ? " acad-plate-compact" : "") + '">' +
+      '<div class="acad-plate-media"><img src="' + esc(plate.img) + '" alt="' + esc(plate.alt) + '" loading="lazy" width="1280" height="720">' +
+      '<span class="acad-plate-num">' + esc(plate.num) + '</span></div>' +
+      '<figcaption class="acad-plate-body"><span class="acad-plate-kicker">' + esc(plate.kicker) + '</span>' +
+      '<h4>' + esc(plate.title) + '</h4>' +
+      '<p>' + esc(plate.caption) + '</p>' +
+      '<small class="acad-plate-ref">' + esc(plate.ref) + '</small></figcaption></figure>';
+  }
+
   A.U = {
     famIcon: famIcon, roman: roman, ekPill: ekPill, EPOCHS: EPOCHS, epochFor: epochFor,
+    PLATES: PLATES, plateById: plateById, plateForFamily: plateForFamily, renderPlateFigure: renderPlateFigure,
     $: function (id) { return document.getElementById(id); },
     esc: esc, num: num, fmtAge: fmtAge, fmtRange: fmtRange, xPos: xPos, ageAt: ageAt, bandOf: bandOf, bandAge: bandAge,
     overlap: overlap, pack: pack, famColor: famColor, statusPill: statusPill, kindPill: kindPill, meter: meter,

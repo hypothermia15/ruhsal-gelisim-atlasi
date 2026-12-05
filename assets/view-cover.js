@@ -171,6 +171,17 @@
           '<div class="epoch-media"><img src="' + esc(ep.img) + '" alt="' + esc(ep.alt) + '" loading="lazy" width="960" height="540"><span class="epoch-range">' + esc(ep.range) + '</span></div>' +
           '<div class="epoch-body"><h4>' + esc(ep.title) + '</h4><p>' + esc(ep.subtitle) + '</p></div></button>';
       }).join("") + '</div></section>' +
+      '<section class="plates-sec" aria-label="Akademik bilimsel levhalar">' +
+      '<div class="section-h"><h3>Akademik Bilimsel Levhalar <span class="por-count-badge">' + U.PLATES.length + ' özgün levha</span></h3>' +
+      '<span>Gelişimsel nörobiyoloji, bağlanma, biliş ve epigenetik süreçler · İlgili bölüme gitmek için tıklayın</span></div>' +
+      '<div class="plates-grid">' + U.PLATES.map(function (pl) {
+        return '<button type="button" class="plate-card" data-cover-plate="' + esc(pl.id) + '">' +
+          '<div class="plate-card-media"><img src="' + esc(pl.img) + '" alt="' + esc(pl.alt) + '" loading="lazy" width="1280" height="720">' +
+          '<span class="acad-plate-num">' + esc(pl.num) + '</span></div>' +
+          '<div class="plate-card-body"><span class="acad-plate-kicker">' + esc(pl.kicker) + '</span>' +
+          '<h4>' + esc(pl.title) + '</h4><p>' + esc(pl.caption) + '</p>' +
+          '<div class="plate-card-foot"><small>' + esc(pl.ref) + '</small><span class="linkish">' + esc(pl.actionLabel) + '</span></div></div></button>';
+      }).join("") + '</div></section>' +
       por.html +
       '<div class="cover-cols"><section><h2>İçindekiler</h2>' + contents() + "</section>" +
       '<section><h2>Bu atlasta</h2><dl class="cover-stats"><dt>' + A.theories.length + "</dt><dd>kuram; " + rare + " tanesi ders kitaplarında az yer alır</dd><dt>" + por.count + "</dt><dd>açık lisanslı kuramcı portresi (Wikimedia Commons)</dd><dt>" + cdcN + "</dt><dd>CDC 2022 gelişim basamağı (0-5 yaş, etkileşimli kontrol)</dd><dt>" + A.experiments.length + "</dt><dd>deney ve çalışma; " + rct + " müdahale denemesi</dd><dt>" + Object.keys(A.refs || {}).length + "</dt><dd>DOI ve PubMed ile doğrulanmış kaynak</dd><dt>" + A.brain.regions.length + "</dt><dd>beyin bölgesi, iki gravür çizimi ve karşılaştırmalı eğri üzerinde</dd></dl>" +
@@ -207,6 +218,15 @@
     highlightFam(null);
   }, true);
   view.addEventListener("click", function (e) {
+    var plBtn = e.target.closest && e.target.closest("[data-cover-plate]");
+    if (plBtn) {
+      var pl = U.plateById(plBtn.dataset.coverPlate);
+      if (pl && pl.go) {
+        if (pl.go.view === "kuram" && pl.go.id) A.nav.theory(pl.go.id);
+        else location.hash = pl.go.view;
+      }
+      return;
+    }
     var thBtn = e.target.closest && e.target.closest("[data-cover-theory]");
     if (thBtn) {
       A.nav.theory(thBtn.dataset.coverTheory);

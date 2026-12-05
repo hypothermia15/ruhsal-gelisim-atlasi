@@ -168,6 +168,7 @@
       '<div class="brain-grid"><div class="brain-figs" id="brainFigs"></div><aside class="panel region-panel" id="regionPanel"></aside></div>' +
       '<section class="panel brain-cmp-panel" id="brainCmpPanel"></section>' +
       '<div class="brain-bottom"><section class="panel" id="brainNow"></section><section class="panel neuro" id="brainBand"></section></div>' +
+      (U.renderPlateFigure ? U.renderPlateFigure(U.plateById("neuro"), true) : "") +
       '<p class="src-note">' + esc(B.note) + " " + esc(B.credit) + "</p>";
     update();
   }
