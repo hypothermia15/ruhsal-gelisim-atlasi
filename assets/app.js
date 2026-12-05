@@ -42,8 +42,13 @@
   function renderCmpTray() {
     var tray = $("cmpTray");
     if (!tray) return;
-    if (!cmpQueue.length) { tray.hidden = true; return; }
+    if (!cmpQueue.length) {
+      tray.hidden = true;
+      document.body.classList.remove("has-cmp-tray");
+      return;
+    }
     tray.hidden = false;
+    document.body.classList.add("has-cmp-tray");
     tray.innerHTML = '<div class="cmp-tray-chips">' + cmpQueue.map(function (id) {
       var t = thById[id];
       return '<span class="cmp-tray-chip">' + esc(t ? t.who.split(/ ve |;|,/)[0] : id) +
@@ -799,7 +804,9 @@
 
   /* ---------- ipucu balonu ---------- */
   var tip = $("tip");
+  var isTouchOnly = window.matchMedia && window.matchMedia("(hover: none)").matches;
   function showTip(el, x, y) {
+    if (isTouchOnly) return;
     tip.innerHTML = "<b>" + esc(el.dataset.tip) + "</b><i>" + esc(el.dataset.tip2 || "") + "</i>" + (el.dataset.tip3 ? "<div>" + esc(el.dataset.tip3) + "</div>" : "");
     tip.hidden = false;
     var r = tip.getBoundingClientRect();
@@ -968,6 +975,8 @@
     document.body.setAttribute("data-view", state.view);
     VIEWS.forEach(function (v) { var el = $("view-" + v); if (el) el.hidden = v !== state.view; });
     document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.view === state.view)); });
+    if (A.tabIntoView) A.tabIntoView();
+    if (A.syncTabbarHeight) A.syncTabbarHeight();
     hideTip();
     renderCurrent();
     if (state.view === "kuram" && pendingStage !== null) { var s = pendingStage; pendingStage = null; focusStage(s); }

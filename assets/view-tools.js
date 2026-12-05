@@ -113,7 +113,11 @@
       entries.forEach(function (ent) {
         if (ent.isIntersecting && map[ent.target.id]) {
           btns.forEach(function (b) { b.classList.remove("active"); });
-          map[ent.target.id].classList.add("active");
+          var act = map[ent.target.id];
+          act.classList.add("active");
+          if (nav.scrollWidth > nav.clientWidth + 4 && act.scrollIntoView) {
+            try { act.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); } catch (e) {}
+          }
         }
       });
     }, { rootMargin: "-140px 0px -65% 0px", threshold: 0 });
@@ -135,7 +139,7 @@
     if (up) up.disabled = i === SIZES.length - 1;
     var out = $("fsOut");
     if (out) out.textContent = "Yazı boyutu: " + NAMES[curSize()];
-    setTimeout(tabsState, 0);
+    setTimeout(function () { tabsState(); syncTabbarHeight(); }, 0);
   }
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-fs-cycle]")) { setSize(SIZES[(SIZES.indexOf(curSize()) + 1) % SIZES.length]); return; }
@@ -146,7 +150,21 @@
   });
   paintSize();
 
-  /* ---------- sekme şeridi ---------- */
+  /* ---------- sekme şeridi ve dinamik yapışkan üst yükseklik ---------- */
+  var tabbarEl = document.querySelector(".tabbar");
+  function syncTabbarHeight() {
+    if (!tabbarEl) return;
+    var h = Math.ceil(tabbarEl.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty("--tabbar-h", h + "px");
+  }
+  A.syncTabbarHeight = syncTabbarHeight;
+  if (tabbarEl && window.ResizeObserver) {
+    try { new ResizeObserver(syncTabbarHeight).observe(tabbarEl); } catch (e) {}
+  }
+  window.addEventListener("resize", syncTabbarHeight, { passive: true });
+  window.addEventListener("hashchange", function () { setTimeout(syncTabbarHeight, 20); });
+  syncTabbarHeight();
+
   var tabs = document.querySelector(".tabs");
   function tabsState() {
     if (!tabs) return;
@@ -158,12 +176,19 @@
     if (!tabs) return;
     var cur = tabs.querySelector('.tab[aria-selected="true"]');
     if (cur) {
-      var a = cur.offsetLeft - tabs.offsetLeft, b = a + cur.offsetWidth;
-      if (a < tabs.scrollLeft + 24) tabs.scrollLeft = Math.max(0, a - 24);
-      else if (b > tabs.scrollLeft + tabs.clientWidth - 24) tabs.scrollLeft = b - tabs.clientWidth + 24;
+      if (cur.scrollIntoView) {
+        try { cur.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); }
+        catch (e) {
+          var a = cur.offsetLeft - tabs.offsetLeft, b = a + cur.offsetWidth;
+          if (a < tabs.scrollLeft + 24) tabs.scrollLeft = Math.max(0, a - 24);
+          else if (b > tabs.scrollLeft + tabs.clientWidth - 24) tabs.scrollLeft = b - tabs.clientWidth + 24;
+        }
+      }
     }
+    setTimeout(tabsState, 180);
     tabsState();
   }
+  A.tabIntoView = tabIntoView;
   if (tabs) {
     tabs.addEventListener("scroll", tabsState, { passive: true });
     window.addEventListener("resize", tabsState);

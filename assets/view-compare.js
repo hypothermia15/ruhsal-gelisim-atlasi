@@ -62,7 +62,7 @@
       infoRow("Başlıca eleştiri", function (t) { return esc(t.crit[0] || ""); }) +
       infoRow("Kanıt", function (t) { return "<b>" + esc(A.evidenceScale[t.ev]) + ".</b> " + esc(t.evNote) + ' <span class="c-n">' + A.relatedExps(t).length + " çalışma</span>"; });
 
-    U.$("cmpWrap").innerHTML = controls + note + '<div class="cmp-scroll"><table class="cmp' + (neuro ? " with-neu" : "") + '">' + head + "<tbody>" + rows + "</tbody></table></div>";
+    U.$("cmpWrap").innerHTML = controls + note + '<p class="mobile-scroll-hint" aria-hidden="true">↔ Tabloyu yatay kaydırarak kuram sütunlarını karşılaştırın</p><div class="cmp-scroll"><table class="cmp' + (neuro ? " with-neu" : "") + '">' + head + "<tbody>" + rows + "</tbody></table></div>";
   }
 
   view.addEventListener("change", function (e) {
