@@ -648,7 +648,7 @@ body[data-view="kapak"] .masthead { display: none; }
 
 /* ===== SUNUM ===== */
 html.deck-open, html.deck-open body { overflow: hidden; }
-.deck { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto;
+.deck { position: fixed; inset: 0; z-index: 30; background: var(--bg); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; overflow: hidden;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); outline: none; }
 .deck-bar { display: flex; align-items: center; gap: 12px; padding: 8px max(14px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid var(--line); background: var(--surface); }
 .deck-title { font: italic 600 calc(18px * var(--fs))/1.2 var(--display); flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -658,7 +658,7 @@ html.deck-open, html.deck-open body { overflow: hidden; }
 .deck-btns button:hover, .deck-btns button[aria-pressed="true"] { border-color: var(--ink); background: var(--sunk); }
 .deck-stage { display: grid; place-items: center; padding: 14px; min-height: 0; container-type: size; }
 /* Slayt boyu sahneye göre (cqw/cqh sahnenin birimleri); yazı ve iç boşluklar slayt genişliğiyle orantılı */
-.slide { --sw: min(100cqw, calc(100cqh * 16 / 9)); width: var(--sw); height: calc(var(--sw) * 9 / 16); container-type: inline-size;
+.slide { --sw: min(100cqw, calc(100cqh * 16 / 9)); width: var(--sw); max-width: 100%; height: calc(var(--sw) * 9 / 16); box-sizing: border-box; container-type: inline-size;
   background: var(--surface); border: 1px solid var(--ink); box-shadow: inset 0 0 0 6px var(--surface), inset 0 0 0 7px var(--line);
   padding: calc(var(--sw) * 0.042) calc(var(--sw) * 0.054) calc(var(--sw) * 0.064); position: relative; overflow: hidden; font-size: calc(var(--sw) * 0.0185 * var(--fit, 1)); line-height: 1.4; display: flex; flex-direction: column; }
 .deck-notes { height: 24vh; overflow-y: auto; padding: 10px max(16px, env(safe-area-inset-left, 0px)); border-top: 1px solid var(--line); background: var(--surface); font-size: calc(16px * var(--fs)); }
@@ -2610,24 +2610,36 @@ button, a, select, input, textarea, summary {
 
   /* Kapak panoraması: durak düğmeleri görseli kapatmadan alta tek satır akıcı şerit olarak iner */
   .cover-plate {
-    padding: 16px 14px 18px;
-    gap: 14px;
+    padding: 14px 14px 18px;
+    gap: 12px;
+    overflow: hidden;
+  }
+  .cover-top {
+    font-size: calc(11.5px * var(--fs));
+    gap: 5px 10px;
+    padding-bottom: 8px;
   }
   .cover-hero {
-    gap: 16px;
+    gap: 14px;
+    min-width: 0;
+  }
+  .cover-hero-media {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
   }
   .cover-hero .cover-title .brand {
     gap: 10px;
   }
   .cover-hero .cover-title .brand-mark {
-    width: 52px;
+    width: 50px;
   }
   .cover-hero .cover-title .brand-name {
-    font-size: calc(clamp(30px, 8.8vw, 42px) * var(--fs));
+    font-size: calc(clamp(30px, 8.8vw, 40px) * var(--fs));
   }
   .cover-hero .cover-sub {
-    font-size: calc(15.5px * var(--fs));
-    line-height: 1.5;
+    font-size: calc(15px * var(--fs));
+    line-height: 1.48;
   }
   .cover-pills {
     gap: 6px;
@@ -2636,14 +2648,21 @@ button, a, select, input, textarea, summary {
     width: 100%;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 7px;
+  }
+  .cover-hero .cover-actions .btn {
+    padding: 8px 10px;
+    font-size: calc(14px * var(--fs));
   }
   .cover-hero .cover-actions .btn:first-child {
     grid-column: 1 / -1;
   }
   .cover-hero-canvas {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     aspect-ratio: auto;
-    overflow: visible;
+    overflow: hidden;
     border: 0;
     background: transparent;
     box-shadow: none;
@@ -2653,6 +2672,9 @@ button, a, select, input, textarea, summary {
     display: none;
   }
   .cover-hero-canvas img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
     aspect-ratio: 16 / 9;
     border-radius: 12px;
     border: 1px solid var(--line);
@@ -2660,6 +2682,10 @@ button, a, select, input, textarea, summary {
   }
   .cover-hero-stops {
     position: static;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     margin-top: 8px;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -2668,6 +2694,18 @@ button, a, select, input, textarea, summary {
     justify-content: flex-start;
     gap: 6px;
     padding-bottom: 2px;
+  }
+  .deck-bar {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 8px 10px;
+  }
+  .deck-btns button {
+    padding: 6px 9px;
+    font-size: calc(13.5px * var(--fs));
+  }
+  .deck-stage {
+    padding: 8px;
   }
   .cover-hero-stops::-webkit-scrollbar {
     display: none;
@@ -2888,6 +2926,8 @@ button, a, select, input, textarea, summary {
   .cover-por-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+@media (max-width: 330px) {
   .cover-hero .cover-actions {
     grid-template-columns: 1fr;
   }
